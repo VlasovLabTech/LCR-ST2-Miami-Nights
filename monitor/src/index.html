@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#110b24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LCR-ST2 · Miami Nights · VlasovLab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101116'/%3E%3Cpath d='M9 8h5L8 24H3z' fill='%23ff397b'/%3E%3Cpath d='M16 8h5l-6 16h-5z' fill='%23ff924a'/%3E%3Cpath d='M23 8h5l-6 16h-5z' fill='%23ffdb63'/%3E%3C/svg%3E">
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+ <div class="wrap mast">
+  <h1 aria-label="VlasovLab LCR-ST2 · Miami Nights">
+   <span class="maker">VlasovLab</span>
+   <!-- WORDMARK -->
+   <span class="signature" lang="en">Miami Nights</span>
+  </h1>
+  <div id="landscape">
+   <img id="scene-monitor" src="art/turbo-coast.png" alt="Turbo Coast" data-name="turbo-coast" data-description="Palm trees, sunset over the bay and a magenta sports car on the coastal highway.">
+  </div>
+  <div class="instrument">
+   <div class="context">
+    <button id="source" aria-haspopup="menu" aria-expanded="false"></button>
+    <div class="telemetry">
+     <span id="timer" title="Elapsed time"><i data-icon="clock"></i><b>00:00:00</b></span>
+     <span id="rate" title="Packet rate"><i data-icon="signal"></i><b>—</b></span>
+     <span id="power" title="Power"><i data-icon="battery"></i><b>—</b></span>
+    </div>
+   </div>
+  <div class="actions deviceActions">
+   <button data-action="import" class="icon subtle" title="Open a CSV, HID or AI Mode recording" aria-label="Open file"><i data-icon="upload"></i></button>
+   <button id="help" class="icon subtle" aria-haspopup="dialog" aria-keyshortcuts="F1" title="Help (F1)" aria-label="Help"><i data-icon="help"></i></button>
+   <button id="connect" class="primary"><i data-icon="usb"></i><span>Connect USB</span></button>
+  </div>
+  </div>
+ </div>
+ <div class="rail">
+  <div class="wrap top">
+  <nav aria-label="Application">
+   <button data-nav="monitor" aria-current="page" title="Monitor" aria-label="Monitor"><i data-icon="wave"></i><span>Monitor</span></button>
+   <button data-nav="history" title="Sessions" aria-label="Sessions"><i data-icon="folder"></i><span>Sessions</span></button>
+   <button data-nav="diagnostics" title="Diagnostics" aria-label="Diagnostics"><i data-icon="chip"></i><span>Diagnostics</span></button>
+  </nav>
+   <div class="tools">
+   <div class="actions controls" id="controls">
+    <button id="record" title="Start recording (R)"><span class="rec"></span><span>Record</span></button>
+    <button id="pause" title="Pause display (Space)"><i data-icon="pause"></i><span>Pause</span></button>
+    <button id="mark" aria-label="Marker" title="Mark selected sample (M)"><i data-icon="mark"></i><span>Marker</span></button>
+    <button id="export" title="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false"><i data-icon="download"></i><span>Export</span><i data-icon="down"></i></button>
+   </div>
+    <div class="actions visuals">
+     <button id="language" class="language">EN</button>
+     <button id="compact" class="icon subtle" aria-label="Hide panorama" title="Hide panorama" aria-pressed="false"><i data-icon="fold"></i></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <aside id="sharedBar" hidden>
+  <strong id="sharedState"></strong>
+  <span id="sharedLabel" aria-live="polite"></span>
+  <span id="sharedCount"></span>
+  <button id="sharedSave" class="aiSave" hidden></button>
+ </aside>
+ <div id="warning" role="status" hidden></div>
+ <section id="monitor" aria-label="Readings">
+  <div id="timeline" hidden>
+   <button id="beginning" class="icon" aria-label="Go to start" title="Go to start"><i data-icon="begin"></i></button>
+   <button id="previous" class="icon" aria-label="Previous packet" title="Previous packet"><i data-icon="left"></i></button>
+   <label for="scrub" id="position"></label>
+   <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Session position">
+   <span id="duration"></span>
+   <button id="next" class="icon" aria-label="Next packet" title="Next packet"><i data-icon="right"></i></button>
+   <select id="speed" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>20×</option></select>
+   <button id="latest" aria-label="Go to latest packet" title="Go to latest packet"><i data-icon="end"></i><span>Latest</span></button>
+  </div>
+  <div class="desk">
+   <aside id="meter" class="panel" aria-label="Current reading">
+    <div class="meterTop">
+     <div class="line"><h2 id="metric">Inductance</h2><span id="quality"></span></div>
+     <div class="display">
+      <canvas id="part" width="36" height="34" aria-hidden="true"></canvas>
+      <output id="reading"><span id="digitsLabel">—</span><canvas id="digits" aria-hidden="true" hidden></canvas><small id="units"></small></output>
+     </div>
+     <div id="states" hidden></div>
+     <div id="aux"></div>
+    </div>
+    <section class="conditions">
+     <div class="line"><h3>Test conditions</h3><span id="pageCode"></span></div>
+     <dl id="params"></dl>
+    </section>
+   </aside>
+   <section class="panel chart" id="chart" aria-label="Graph">
+    <div class="plotTools">
+     <h2>Graph</h2>
+     <button id="openScope" class="scopeLink" title="Oscilloscope (S)" aria-label="Oscilloscope (S)"><i data-icon="scope"></i><span>Scope</span></button>
+     <div class="seg" id="windows" role="group" aria-label="Time range">
+      <button data-window="2" hidden>2 s</button><button data-window="10">10 s</button><button data-window="30">30 s</button>
+      <button data-window="60" aria-pressed="true">1 min</button><button data-window="300">5 min</button>
+      <button data-window="0">All</button>
+     </div>
+     <div class="actions">
+      <button id="reference" class="icon subtle" title="Compare with reference" aria-label="Compare with reference" aria-pressed="false"><i data-icon="target"></i></button>
+      <button id="cursors" class="icon subtle" title="Set two cursors (C)" aria-label="Two cursors" aria-pressed="false"><i data-icon="cursor"></i></button>
+      <button id="plotSettings" class="icon subtle" title="Graph settings" aria-label="Graph settings"><i data-icon="sliders"></i></button>
+      <button id="expand" class="icon subtle" title="Expand graph (F)" aria-label="Expand graph"><i data-icon="expand"></i></button>
+     </div>
+    </div>
+    <div class="legend">
+     <select id="sweepHz" hidden aria-label="SWEEP frequency" title="Plot the selected frequency only">
+      <option value="100">100 Hz</option><option value="120">120 Hz</option><option value="1000">1 kHz</option>
+      <option value="10000">10 kHz</option><option value="100000" selected>100 kHz</option>
+     </select>
+     <button id="channelA" class="channel" aria-haspopup="menu" aria-label="First channel"></button>
+     <button id="channelB" class="channel" aria-haspopup="menu" aria-label="Second channel"></button>
+     <span id="plotState"></span>
+    </div>
+    <div id="referenceRead" hidden>
+     <div id="referenceValues"></div>
+     <button id="removeReference" title="Remove reference" aria-label="Remove reference"><i data-icon="close"></i><span>Remove reference</span></button>
+    </div>
+    <div id="readCursors" hidden>
+     <span id="cursorTip">Drag A or B · Δ = B − A</span>
+     <div id="cursorValues"></div>
+     <button id="hideCursors" class="icon subtle" aria-label="Hide cursors (C)" title="Hide cursors (C)"><i data-icon="close"></i></button>
+    </div>
+    <div class="plotBody" id="plotBody">
+     <canvas id="plot" tabindex="0" role="img" aria-label="Time series. Hover for values, click to pause at a sample or drag to zoom."></canvas>
+     <div id="tooltip" hidden></div>
+    </div>
+    <div id="summary" class="summary"></div>
+   </section>
+  </div>
+  <section id="journal" class="panel">
+   <div class="line tableTools">
+    <nav aria-label="Log">
+     <button data-table="rows" aria-current="page" aria-label="Measurements" title="Measurements"><i data-icon="list"></i><b>Measurements</b> <span></span></button>
+     <button data-table="notes" aria-label="Markers" title="Markers"><i data-icon="mark"></i><b>Markers</b> <span></span></button>
+     <button data-table="events" aria-label="Events" title="Events"><i data-icon="bolt"></i><b>Events</b> <span></span></button>
+     <button data-table="sweep" hidden>SWEEP</button>
+    </nav>
+    <div class="actions">
+     <button id="markHere" title="Mark selected sample (M)" aria-label="Mark selected sample (M)" hidden><i data-icon="mark"></i><span>Add marker</span></button>
+     <select id="filter" aria-label="Filter packets"><option value="all">All packets</option><option value="fresh">New only</option><option value="invalid">No reading</option><option value="hold">HOLD</option></select>
+     <button id="save" class="subtle" aria-label="Save session" title="Save current data to Sessions"><i data-icon="save"></i><span>Save session</span></button>
+     <button id="toggleJournal" class="icon subtle" aria-expanded="true" aria-controls="journalBody"><i data-icon="fold"></i></button>
+    </div>
+   </div>
+   <div id="journalBody">
+   <div class="scroll"><table id="readings"><thead></thead><tbody></tbody></table></div>
+   <div id="blank" class="empty" hidden></div>
+   <div id="paging" class="line">
+    <span id="range"></span><div class="actions">
+     <button id="firstPage" class="subtle">Latest page</button><button id="newer" class="icon" aria-label="Newer"><i data-icon="left"></i></button>
+     <button id="older" class="icon" aria-label="Older"><i data-icon="right"></i></button>
+    </div>
+   </div>
+   </div>
+  </section>
+ </section>
+ <section id="history" hidden>
+  <div class="sectionHead"><h2>Sessions</h2><div class="actions">
+   <button data-action="import"><i data-icon="upload"></i>Open file</button>
+   <button data-action="save" class="primary"><i data-icon="save"></i>Save session</button>
+  </div></div>
+  <p>This browser stores your sessions locally. Export important sessions to CSV before clearing browser data.</p>
+  <div id="archive" class="panel"></div>
+ </section>
+ <section id="diagnostics" hidden>
+  <div class="sectionHead"><h2>Diagnostics</h2><div class="actions">
+   <button id="diagScope" class="scopeLink"><i data-icon="scope"></i>Oscilloscope</button>
+   <span id="diagSource"></span><button id="feature"><i data-icon="refresh"></i>Read via USB</button>
+  </div></div>
+  <p id="diagPurpose">Use this page to check USB packet loss, power and ADC clipping when readings look wrong.</p>
+  <p id="diagInfo"></p>
+  <div id="system" class="panel"></div>
+  <section class="panel cal">
+   <div class="line"><h3>Calibration tables</h3><span id="calState"></span></div>
+   <p>Select CAL TX on the meter. After two matching passes you can download both tables and the comparison. Exit CAL TX on the meter to stop the transfer.</p>
+   <div id="calActions" hidden>
+    <p id="calInfo"></p>
+    <div class="actions">
+     <button data-cal="0">Backup .cal</button><button data-cal="1">Working .cal</button><button data-cal="csv">Compare CSV</button>
+    </div>
+   </div>
+  </section>
+ </section>
+ <footer><span>VlasovLab <b>·</b>LCR-ST2 <b>·</b>Monitor RC1</span><span id="footerText"></span></footer>
+</main>
+<div id="menu" role="menu" popover></div>
+<input type="file" id="file" accept=".csv,.hid,.st2ai" hidden>
+<!-- SCOPE -->
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="guideHead">
+  <h2 id="guideTitle"><i data-icon="help"></i><span></span></h2>
+  <button id="guideLanguage"></button>
+  <button id="guideClose" class="icon subtle" title="Close" aria-label="Close"><i data-icon="close"></i></button>
+ </div>
+ <div class="guideLayout">
+  <aside>
+   <label class="guideSearch"><i data-icon="search"></i><input id="guideQuery" type="search" autocomplete="off"></label>
+   <select id="guideTopics"></select>
+   <div id="guideLinks" role="navigation"></div>
+  </aside>
+  <article id="guideText" tabindex="0" aria-live="polite"></article>
+ </div>
+</dialog>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <form id="form">
+  <div class="line"><h2 id="dialogTitle"></h2><button type="button" class="icon subtle" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="dialogBody"></div>
+  <div class="actions dialogActions"><button type="button" id="cancel">Cancel</button><button class="primary" id="ok" type="submit">Done</button></div>
+ </form>
+</dialog>
+<div id="drop" hidden>Open a CSV, HID or AI Mode recording</div>
+<div id="toast" hidden role="status"></div>
+<noscript>Enable JavaScript to run the monitor. / Включите JavaScript для работы монитора.</noscript>
+<script>
+(() => {
+/* APP */
+})();
+</script>
+</body></html>

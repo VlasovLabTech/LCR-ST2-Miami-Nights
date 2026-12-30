@@ -1,0 +1,74 @@
+<section id="scope" tabindex="-1" role="main" aria-labelledby="scopeTitle" hidden>
+ <div class="scopeBanner">
+  <img id="scene-scope" src="art/ocean-drive.png" alt="">
+  <div class="scopeHead">
+   <button id="scopeClose" title="Back to monitor (Esc)" aria-label="Back to monitor (Esc)" aria-keyshortcuts="Escape"><i data-icon="left"></i><span>Monitor</span></button>
+   <h2 id="scopeTitle"><i data-icon="scope"></i>Oscilloscope</h2>
+   <div class="actions">
+    <button id="scopeSave" class="aiSave" hidden></button>
+    <button id="scopeSingle" class="primary" title="Capture" aria-label="Capture"><i data-icon="usb"></i><span>Capture</span></button>
+    <button id="scopeLive" aria-pressed="false" title="Repeat" aria-label="Repeat"><i data-icon="refresh"></i><span>Repeat</span></button>
+    <button id="scopeImport" title="Open scope CSV, diode CSV or SCP1 journal" aria-label="Open scope CSV, diode CSV or SCP1 journal" class="icon"><i data-icon="folder"></i></button>
+    <input id="scopeFile" type="file" accept=".csv,.jsonl,.hid" hidden>
+    <button id="scopeExport" title="Export raw samples" aria-label="Export raw samples"><i data-icon="download"></i><span>CSV</span></button>
+   </div>
+   <button id="scopeLanguage" class="language">EN</button>
+   <button id="scopeHelp" class="icon subtle" aria-label="Help" title="Help (F1)" aria-haspopup="dialog"><i data-icon="help"></i></button>
+   <button id="scopeCompact" class="icon subtle" aria-label="Hide panorama" title="Hide panorama" aria-pressed="false"><i data-icon="fold"></i></button>
+  </div>
+  <div class="scopeBar">
+   <select id="scopeFrames" aria-label="Captured frames"></select>
+   <div id="scopePage" hidden>
+    <button id="scopePrev" class="icon" aria-label="Previous frame"><i data-icon="left"></i></button>
+    <input id="scopeJump" type="number" min="1" step="1" aria-label="Frame number" hidden>
+    <span></span>
+    <button id="scopeNext" class="icon" aria-label="Next frame"><i data-icon="right"></i></button>
+   </div>
+   <b id="scopeSignal"></b>
+   <span id="scopeDetails"></span>
+  </div>
+ </div>
+ <div id="scopeStatus" role="status"></div>
+ <div id="scopeFeedback" role="status" hidden></div>
+ <div id="scopeControl" hidden></div>
+ <div id="scopeChannels"></div>
+ <div class="scopeTools">
+  <div id="scopeProfile" hidden>
+   <select id="scopeDiv" aria-label="Timebase" title="Timebase"></select>
+   <select id="scopeGain" aria-label="J1 gain" title="J1 gain"></select>
+   <select id="scopeTrigger" aria-label="Trigger" title="Trigger"></select>
+   <button id="scopeApply" disabled>Apply</button>
+  </div>
+  <select id="scopeBlock" aria-label="ADC block" hidden><option value="edge">First block</option><option value="last">Last block</option></select>
+  <select id="scopeTime" aria-label="Time axis"><option value="sync">Aligned windows</option><option value="real">Acquisition order</option></select>
+  <div class="scopeAmplitude">
+   <select id="scopeAxis" aria-label="Amplitude"><option value="raw">ADC codes</option><option value="physical">Volts and amps</option><option value="fit">Fit traces</option><option value="delta">Relative to zero</option></select>
+   <select id="scopeYScale" hidden aria-label="Scope Y scale" title="Local Y scale · four divisions above and below zero"></select>
+  </div>
+  <button id="scopeStyle" aria-pressed="false">
+   <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 12 6 4l8 8 5-8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+   <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 12h.1M6 4h.1M10 8h.1M14 12h.1M18 4h.1" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+   <span></span>
+  </button>
+  <button id="scopeSequence" hidden aria-pressed="false">Record frames</button>
+  <button id="scopeCursors" hidden aria-pressed="false" title="Drag cursors to compare samples">A↔B</button>
+  <button id="scopeZero" title="Use this frame’s averages as zero for matching settings"><i data-icon="target"></i><span>Set zero</span></button>
+  <button id="scopeResetZero" class="icon" title="Clear zero" aria-label="Clear zero" hidden><i data-icon="close"></i></button>
+  <button id="scopeZoom" hidden><i data-icon="collapse"></i><span>Reset zoom</span></button>
+  <div id="scopeWindows" hidden>
+   <button data-outline="J1" aria-label="J1 trip window" aria-pressed="true">J1</button>
+  </div>
+  <div id="j1Tools" hidden>
+   <b>J1 ×1</b>
+   <select id="j1Block" aria-label="J1 block" hidden><option value="guard"></option><option value="edge"></option></select>
+   <select id="j1Scale" aria-label="J1 vertical scale"></select>
+   <button id="j1Zero"><i data-icon="target"></i><span>Zero J1</span></button>
+   <button id="j1Clear" class="icon" title="Reset J1 zero" aria-label="Reset J1 zero" hidden><i data-icon="close"></i></button>
+  </div>
+ </div>
+ <div class="scopeGrid">
+  <span id="scopeYOverflow" role="status" hidden title="Increase the Y step or select Auto. Stored samples are unchanged."></span>
+  <canvas id="scopePlot" tabindex="0" role="img" aria-label="Raw waveforms. Use the arrow keys to inspect samples." title="Drag to zoom · Double-click to reset"></canvas>
+ </div>
+ <div id="scopeRead" role="group" aria-label="Cursor"></div>
+</section>

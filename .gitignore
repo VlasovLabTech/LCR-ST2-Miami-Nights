@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+firmware/build/
+*.log
+*.csv
+*.jsonl
+*.hid
+*.zip
+*.elf
+*.map
+*.o
+*.su
+*.env
+.DS_Store
+Thumbs.db
+.vscode/

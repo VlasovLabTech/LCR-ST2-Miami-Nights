@@ -1,0 +1,302 @@
+.scopeLink{color:var(--a);border-color:#347292;background:#172841;min-height:34px;padding-inline:11px}
+.scopeLink .ico,#scopeTitle .ico{width:24px;color:var(--a)}
+@media(min-width:761px) and (max-width:1180px),(max-width:725px){.plotTools h2{display:none}}
+@media(min-width:761px) and (max-width:980px){#openScope{padding-inline:6px;gap:4px}#openScope .ico{width:18px}}
+@media(min-width:761px) and (max-width:815px),(max-width:357px){#openScope span{display:none}}
+/* Scope replaces the monitor while its session continues collecting data. */
+.scoping #scope:focus{outline:0}
+.scoping>header,.scoping>main{display:none!important}
+#scope{--gap:clamp(7px,1.35dvh,15px);--edge:clamp(12px,1.85vw,38px);
+ display:flex;flex-direction:column;gap:var(--gap);width:100%;height:100dvh;
+ padding:0 var(--edge) var(--gap);background:var(--bg)}
+#scope.waitingFrame>:not(.scopeBanner,#scopeStatus),#scope.waitingFrame .scopeBar,#scope.waitingFrame #scopeExport{display:none}
+#scope.waitingFrame #scopeStatus{margin:auto;text-align:center;font-size:clamp(16px,2vw,24px)}
+#scope>*{flex-shrink:0;min-width:0}
+.scopeHead,.scopeBar,.scopeTools,#scopePage,#scopeRead,#j1Tools{display:flex;align-items:center;gap:10px}
+.scopeBanner{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:var(--gap);
+ margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);background:var(--bg)}
+.scopeHead{--banner:clamp(82px,12.4dvh,154px);height:var(--banner);gap:7px}
+/* Both rows sit over one panorama. Shade only its lower part behind the frame data. */
+#scene-scope{position:absolute;z-index:-1;top:0;left:45%;transform:translateX(-50%);height:100%;width:auto;aspect-ratio:4.2;
+ max-width:46%;object-fit:cover;object-position:67% 25%;pointer-events:none;
+ mask-image:linear-gradient(90deg,transparent,#000 17%,#000 80%,transparent)}
+.scopeBar{position:relative;isolation:isolate;text-shadow:0 1px 3px #090415;gap:clamp(8px,1vw,16px)}
+.scopeBar:before{content:"";position:absolute;inset:-12px 0 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(transparent,rgba(14,9,32,.75) 47%,rgba(14,9,32,.9))}
+.scopeHead h2{font-size:clamp(20px,1.8vw,30px);gap:10px;margin-right:auto;white-space:nowrap;text-shadow:0 2px 6px var(--bg)}
+#scopeTitle .ico{height:30px;width:34px}
+#scopeClose{color:var(--a);border-color:#38628a;background:#172441;margin-right:clamp(5px,1vw,18px);padding-inline:10px 14px;gap:4px}
+#scopeClose:hover{background:#21385b}
+.scopeHead .actions{gap:7px;margin-right:8px}
+.scopeHead .actions button:not(.primary,.aiSave){background:var(--high)}
+.scopeHead .actions button:not(.primary,.aiSave):hover{background:#3e2a62}
+#scopeCompact[aria-pressed=true] svg{transform:rotate(180deg)}
+.compact .scopeHead{--banner:54px;background:var(--bar);margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);border-bottom:1px solid var(--frame)}
+.compact .scopeBar:before{display:none}
+.compact #scene-scope{display:none}
+#scopeStatus:empty{display:none}
+#scopeStatus,.scopeTools,#scopeDetails{color:var(--mute);font-size:13px}
+#scopeStatus{color:var(--warn);overflow-wrap:anywhere}
+#scopeStatus.busy{color:var(--a)}
+#scopeControl{font:14px var(--mono);color:var(--a);border:1px solid var(--frame);padding:6px 12px;background:#120d24;border-radius:4px;overflow-wrap:anywhere}
+#scopeControl.warn{color:var(--warn);background:#30271b;border-color:#776035}
+#scopeFrames{color:var(--text);max-width:min(28vw,360px)}
+#scopeFrames.example{color:var(--warn)}
+#scopeSignal{color:var(--a);font:600 clamp(14px,1.15vw,17px) var(--mono)}
+#scopeSignal span{font-size:.87em;color:var(--mute);font-weight:400}
+#scopeDetails{margin-left:auto}
+#scopePage{font:13px var(--mono);gap:4px;flex-shrink:0}
+#scopeJump{width:5.8em;padding:3px 6px;font:inherit;color:var(--text)}
+#scopeJump,#scopePage button,.scopeTools button,.scopeTools select,.scopeBar select{min-height:34px;font-size:13px}
+#scopeChannels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+#scopeChannels button{border-color:var(--frame);background:#100b24a1;display:grid;gap:5px;text-align:left;justify-content:stretch;white-space:normal;line-height:1.28;padding:10px 13px;border-top:2px solid var(--ink)}
+#scopeChannels button:hover{background:#2b2046}
+#scopeChannels button[aria-pressed=false]{opacity:.56;border-color:var(--frame)}
+#scopeChannels button[aria-pressed=false] b{text-decoration:line-through}
+#scopeChannels b,#scopeChannels strong{color:var(--ink)}
+#scopeChannels b{display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:14px}
+#scopeChannels strong{font:600 20px var(--mono)}
+#scopeChannels small{font-weight:400;font-size:12px;color:var(--mute)}
+#scopeChannels .range{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font:13px var(--mono)}
+#scopeChannels .range em{color:var(--red);font-style:normal}
+#scopeChannels .stat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+#scopeChannels .stat span{font:14px var(--mono)}
+.scopeTools{gap:7px;flex-wrap:wrap}
+.scopeTools button:not(.icon){padding-inline:10px}
+#scopeStyle{width:96px}
+#scopeStyle[aria-pressed=true]{color:var(--a);border-color:#347292;background:#172841}
+#scopeStyle svg{width:20px;height:16px}
+#scopeStyle[aria-pressed=false] svg:nth-child(2),#scopeStyle[aria-pressed=true] svg:first-child{display:none}
+#scopeLive[aria-pressed=true]{color:var(--green);border-color:currentColor}
+#scopeWindows{display:flex;--trace:#ffda67}
+#scopeWindows button{font:600 13px var(--mono);position:relative;padding:0;width:36px;background:transparent;color:var(--trace)}
+#scopeWindows button:after{content:"";position:absolute;inset:7px 5px;border:1px dashed;border-radius:2px}
+#scopeWindows button[aria-pressed=true]{background:color-mix(in srgb,var(--trace) 12%,var(--bg));border-color:var(--trace)}
+#scopeWindows button[aria-pressed=false]:not(:hover){color:var(--mute)}
+#scopeWindows button:hover{border-color:currentColor}
+#j1Tools:has(#j1Block:not([hidden])) b{display:none}
+#j1Block{max-width:145px}
+@media(max-width:780px),(max-height:615px){
+ #scopeWindows button{width:30px;font-size:12px}
+ #scopeWindows button:after{inset:5px 3px}
+ #j1Block{max-width:122px}
+}
+@media(max-width:385px){
+ #j1Tools{max-width:100%}
+ #j1Tools select{flex:1}
+}
+#j1Tools{margin-left:auto;color:var(--warn);gap:7px}
+#j1Tools b{font:600 15px var(--mono);margin-right:4px}
+#j1Tools select,#j1Tools button{border-color:#806643;color:inherit}
+#j1Tools button:hover{background:#ffda67;color:#181127}
+#scope .scopeGrid{position:relative;flex:1;min-height:155px;border:1px solid var(--soft);background:#0d0820;border-radius:6px}
+#scopePlot{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#j1Warning:empty{display:none}
+#scopeGuard{font:600 13px var(--mono);color:var(--red)}
+#scopeRead{min-height:24px;font:600 clamp(14px,1.08vw,17px) var(--mono);color:var(--text);gap:6px clamp(14px,2vw,36px);
+ justify-content:center;flex-wrap:wrap;line-height:1.35}
+#scopeRead span{white-space:nowrap}
+#scopeRead .readIndex{font-weight:400;color:var(--mute)}
+#scopeRead .readTime{padding-right:clamp(14px,2vw,36px);border-right:1px solid var(--frame)}
+#scopeRead .readIndex[data-channel=DAC]{padding-left:clamp(14px,2vw,36px);border-left:1px solid var(--frame)}
+#scopeRead .readIndex[data-channel=DAC]+span{margin-left:-.6em}
+#scopeChannels .converted .stat{gap:7px}
+#scopeChannels .converted strong{font-size:clamp(14px,1.25vw,18px)}
+#scopeChannels .converted .range{gap:5px}
+@media(max-width:1120px){#scopeChannels .converted .stat span{font-size:12px}}
+@media(max-width:780px){.scopeStyle svg{display:none}}
+@media(max-height:780px),(max-width:950px){
+ #scope{--gap:7px;--edge:14px}
+ #scopeChannels button{padding:7px 10px;gap:3px}
+ #scopeChannels strong{font-size:17px}
+ .scopeHead h2{font-size:20px}
+}
+@media(min-width:1211px) and (max-width:1399px){
+ .scopeBanner:has(#scopeSingle:not([hidden])) #scene-scope{left:43%;max-width:min(45%,calc(100% - 755px))}
+}
+@media(min-width:1031px) and (max-width:1210px){
+ #scene-scope{left:50%;max-width:42%}
+}
+@media(max-width:1210px){
+ #scopeSignal span{display:none}
+ #scopeSingle span,#scopeLive span,#scopeExport span{display:none}
+ .scopeHead .actions button:not(.aiSave){min-height:36px;width:36px;padding:0}
+ #scopeZoom span{display:none}
+ .scopeBar{gap:8px}
+}
+@media(max-width:1030px){
+ #scene-scope{max-width:43%;left:46%}
+ #scopeDetails{font-size:12px}
+ #scopeTitle i,#scopeClose span{display:none}
+ #scopeClose{padding:0;width:36px;min-height:36px}
+ #scopeChannels{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #scopeChannels:has(button:only-child){grid-template-columns:1fr}
+ .scopeTools,#j1Tools{gap:5px}
+ .scopeTools select{padding-inline:5px}
+ .scopeTools button:not(.icon){padding-inline:7px}
+ #scopeStyle{width:36px}
+ #scopeStyle span{display:none}
+ .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero){width:34px}
+ .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero) span{display:none}
+ #scopeControl{font-size:12px}
+}
+@media(max-width:930px){
+ .scopeHead,.scopeHead .actions{gap:4px}
+ #scopeDetails{display:none}
+ #scopeFrames{max-width:34vw}
+ #scopeSignal{margin-left:auto}
+ #scopeChannels .range{gap:3px;font-size:12px}
+ #scope{--edge:10px}
+ #scopeZero span{display:none}
+ #scopeZero{width:34px}
+ #scopeRead{gap:6px 13px}
+}
+@media(max-width:780px){
+ #scopeChannels{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #scopeChannels .range{gap:2px;font-size:11px}
+ #scopeChannels b,#scopeChannels .stat span{font-size:12px}
+ #scopeChannels .stat{gap:4px}
+ #scopeChannels button{padding:6px 9px}
+ #j1Tools b{display:none}
+ #j1Zero span{display:none}
+ #scopePage button,.scopeTools button.icon,#scopeStyle,#scopeZero,#j1Zero{width:30px}
+ .scopeTools button:not(.icon){padding-inline:5px}
+ #scopeRead{font-size:13px;gap:5px 10px}
+ #scopeRead .readTime{padding-right:10px}
+ #scopeRead .readIndex[data-channel=DAC]{padding-left:10px}
+ .scopeHead{--banner:74px}
+ #scopeTitle{font-size:17px}
+ #scope:has(#scopeSave:not([hidden])) #scopeTitle{display:none}
+ #scene-scope{left:46%;max-width:34%}
+ #scope:has(#scopeSave:not([hidden])) #scene-scope{display:none}
+ .scopeHead .actions{margin-left:auto;margin-right:2px}
+}
+@media(max-width:680px){
+ #scene-scope{left:calc(50% - 107px);max-width:calc(100% - 312px)}
+ #scopeTitle{display:none}
+ #scopeJump{width:4.7em}
+ .scopeBar{gap:5px}
+ #scopeSignal{font-size:13px}
+ #scopeRead{font-size:12px}
+ #scopeDetails{display:none}
+ .scopeTools select{font-size:12px}
+ #scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #scopeChannels button:nth-child(3):last-child{grid-column:span 2}
+}
+@media(max-width:540px){
+ #scope{--edge:7px;--gap:6px}
+ .scopeHead{--banner:58px}
+ #scene-scope{left:calc(50% - 87px);max-width:calc(100% - 232px);object-position:77% 46%}
+ #scope .scopeHead .actions:has(#scopeLive:disabled) button[disabled]:is(#scopeSingle,#scopeLive){display:none}
+ #scope .scopeHead .actions button:not(.aiSave),#scope .scopeHead button.icon,#scopeClose{width:29px;min-height:32px}
+ .scopeHead .actions,.scopeHead{gap:3px}
+ #scopeClose{margin-right:0}
+ #scope:has(#scopeSave:not([hidden])) .scopeHead{height:auto;min-height:58px;padding-block:5px;flex-wrap:wrap}
+ #scope:has(#scopeSave:not([hidden])) .scopeHead .actions{order:2;width:100%;justify-content:space-between}
+ #scope:has(#scopeSave:not([hidden])) #scopeLanguage{margin-left:auto}
+ #scopeSave{font-size:12px;padding-inline:5px}
+ #scopeFrames{max-width:44vw}
+ .scopeBar{flex-wrap:wrap}
+ #scopeSignal{font-size:12px}
+ #scopeChannels button{padding-inline:7px}
+ #scopeChannels .stat{gap:1px 5px}
+ #scopeChannels .range{flex-wrap:wrap}
+ #scopePage{margin-left:auto}
+ #scopeRead{gap:3px 9px}
+}
+@media(max-height:615px){
+ #scope{--gap:5px}
+ .scopeHead{--banner:56px}
+ #scopeChannels button{padding-block:5px}
+ #scopeJump,#scopePage button,.scopeTools button,.scopeTools select,.scopeBar select{min-height:30px}
+ #scopeRead{min-height:18px}
+}
+@media(max-height:500px){
+ .scopeHead,.compact .scopeHead{--banner:42px}
+ #scope{--gap:4px}
+ #scope .scopeGrid{min-height:118px}
+ #scopeStatus{font-size:12px}
+}
+/* Keep the plot readable in a short desktop window and in landscape. */
+@media(max-height:445px) and (min-width:560px) and (max-width:780px){
+ #scopeChannels,#scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(auto-fit,minmax(23%,1fr))}
+ #scopeChannels button:nth-child(3):last-child{grid-column:auto}
+ #scopeChannels button{padding:4px 6px;gap:2px}
+ #scopeChannels .range{font-size:10px}
+ #scopeChannels .stat{gap:1px 5px}
+ #scopeChannels .stat strong{font-size:13px}
+ #scopeChannels b small{font-size:10px}
+}
+@media(max-width:385px) and (max-height:635px),(max-height:400px) and (max-width:960px){
+ #scope{--gap:4px;--edge:6px}
+ .scopeHead,.compact .scopeHead{--banner:42px}
+ #scopeJump,#scopePage button,.scopeTools button,.scopeTools select,.scopeBar select{min-height:28px;font-size:12px}
+ #scopeChannels button{gap:1px;padding:4px 6px}
+ #scopeChannels b small,#scopeChannels .range{font-size:10px}
+ #scopeChannels .stat strong{font-size:13px}
+ #scopeChannels .stat{gap:2px 6px}
+ #scope .scopeGrid{min-height:120px}
+ #scopeRead{min-height:18px}
+}
+@media(max-width:385px){
+ #scopePage{font-size:11px;gap:2px}
+ #scene-scope{left:calc(50% - 75px);max-width:calc(100% - 201px)}
+ #scopeFrames{max-width:40vw}
+ #scopeChannels b{gap:3px}
+ #scope .scopeHead .actions button:not(.aiSave),#scope .scopeHead button.icon,#scopeClose{width:26px;min-height:30px}
+ #scope .scopeHead .actions,.scopeHead{gap:2px}
+ #scopeRead{font-size:11px;gap:3px 6px}
+ #scopeRead .readTime{padding-right:6px}
+ #scopeRead .readIndex[data-channel=DAC]{padding-left:6px}
+}
+@media(max-height:400px) and (min-width:560px) and (max-width:960px){
+ #scope:has(#j1Block:not([hidden])) .scopeHead{--banner:36px}
+ #scopeChannels button{padding-block:3px;line-height:1.12}
+ .scopeTools{row-gap:3px}
+ #scope .scopeGrid{min-height:112px}
+}
+/* Voltage and the dedicated J1 timebase share one measurement strip. */
+#scopeProfile{display:flex;align-items:center;gap:6px;max-width:100%;flex-wrap:wrap}
+#scopeProfile select{border-color:#735333;color:var(--warn)}
+#scopeApply:enabled,#scopeCursors[aria-pressed=true]{color:#150c26;background:var(--a);border-color:var(--a)}
+#scopeFeedback{font-size:13px;color:var(--warn)}
+#scope.oneInput #scopeChannels{grid-template-columns:1fr}
+#scope.oneInput #scopeChannels button{grid-template-columns:.73fr 1fr 1fr 1.4fr;align-items:center;gap:8px;
+ cursor:default;min-width:0;background:#100b24a1;padding:10px 14px}
+#scope.oneInput #scopeChannels button>span{display:grid;gap:5px}
+#scope.oneInput #scopeChannels strong{font:600 clamp(13px,1.17vw,17px) var(--mono);color:var(--text);overflow-wrap:anywhere}
+#scope.oneInput #scopeChannels .singleMean strong{color:var(--warn)}
+#scope.oneInput #scopeChannels .singleTiming strong{color:var(--a)}
+#scope.oneInput #scopeChannels .singleClip strong{color:var(--red)}
+#scopeRead .scopeDelta{white-space:normal;color:var(--a);text-align:center}
+@media(max-width:900px){
+ #scope.oneInput #scopeChannels button{grid-template-columns:.9fr 1.2fr;gap:7px;padding:7px 10px}
+ #scope.oneInput #scopeChannels button>span{gap:1px}
+ #scopeProfile{gap:4px}
+}
+@media(max-width:540px){
+ #scopeProfile select{padding-inline:3px}
+ #scopeProfile{width:100%}
+ #scopeProfile select{min-width:0;flex:1}
+ #scopeProfile #scopeGain{flex:.62}
+ #scope.oneInput #scopeChannels small{font-size:11px}
+ #scope.oneInput #scopeChannels strong{font-size:12px}
+}
+#scopeSequence[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+#scopeSequence[aria-pressed=true]:before{content:'●';font-size:10px}
+/* Screen-only Y control stays beside Volts, outside the device profile. */
+.scopeAmplitude{display:flex;gap:inherit;align-items:center}
+#scope.oneInput #scopeAxis{max-width:110px}
+#scopeYScale{color:var(--warn);border-color:#806643;font-variant-numeric:tabular-nums}
+#scopeYOverflow{position:absolute;z-index:1;top:2px;left:50%;transform:translateX(-50%);
+ padding:1px 8px;white-space:nowrap;color:var(--warn);background:#372434;border-radius:4px;
+ font:600 12px/16px var(--mono);pointer-events:none}
+@media(max-height:550px),(max-width:540px){
+ #scopeYOverflow{font-size:11px;line-height:14px}
+}
+@media(max-width:420px){
+ #scopeProfile{display:grid;grid-template-columns:1.2fr 1fr}
+ #scopeProfile select,#scopeProfile button{width:100%}
+}

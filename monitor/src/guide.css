@@ -1,0 +1,53 @@
+/* Help lives in the same file and uses the monitor's existing palette and icons. */
+#guide{width:min(920px,96vw);height:min(644px,94dvh);padding:0;overflow:hidden}
+#guide[open]{display:flex;flex-direction:column}
+#guide::backdrop{background:#08041bdb}
+body:has(#guide[open]){overflow:hidden}
+.guideHead{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--frame);background:var(--bar)}
+.guideHead h2{flex:1;gap:10px;font-size:21px}
+.guideHead h2 i{color:var(--a)}
+#guideLanguage{min-height:33px;padding-inline:12px;color:var(--a)}
+.guideLayout{display:grid;grid-template-columns:244px 1fr;min-height:0;flex:1}
+.guideLayout aside{padding:18px 12px;background:var(--bar);border-right:1px solid var(--frame);overflow:auto}
+.guideSearch{position:relative;display:block;margin:0 3px 14px}
+.guideSearch i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
+#guideQuery{width:100%;padding-inline:37px 9px;font-size:14px;background:var(--bg)}
+#guideQuery::placeholder{color:var(--mute)}
+#guideTopics{display:none}
+#guideLinks{display:flex;flex-direction:column;gap:4px}
+#guideLinks button{justify-content:flex-start;padding-inline:12px;gap:11px;min-height:43px;background:none;border-color:transparent;color:var(--mute)}
+#guideLinks button:hover{background:var(--high);color:var(--text)}
+#guideLinks button[aria-current]{background:var(--high);color:var(--a);border-color:#5a447e}
+#guideText{overflow:auto;min-width:0;padding:24px 30px 28px;overscroll-behavior:contain}
+#guideText:focus-visible{outline-offset:-3px}
+#guideText h3{margin:0 0 19px;font:22px/1.26 'Russo One',system-ui,sans-serif;color:var(--a)}
+#guideText h4{margin:0 0 5px;font:600 16px/1.35 'Segoe UI',system-ui,sans-serif;color:var(--text)}
+#guideText p{max-width:70ch;margin:0;color:#d4cae9;font-size:15px;line-height:1.55}
+#guideText .frameHelp{border-left:2px solid var(--warn);padding-left:14px}
+#guideText .frameHelp h4{color:var(--warn)}
+#guideText .frameHelp #scopeNote{font-size:14px;margin-top:6px}
+#guideText section+section{margin-top:19px}
+#guideText code{display:block;color:var(--warn);padding:10px 12px;margin-top:12px;font:14px/1.4 var(--mono);overflow-wrap:anywhere;background:var(--bar);border-radius:5px}
+.guideKey{display:grid;grid-template-columns:78px auto;padding:10px 0;align-items:center;border-bottom:1px solid var(--frame)}
+.guideKey kbd{font:bold 14px var(--mono);justify-self:start;color:var(--warn)}
+.language{flex:none;width:36px;min-height:32px;padding:0;font:600 13px var(--mono);color:var(--a);border-color:#38628a;background:#172441}
+.language:not(:disabled):hover{background:#21385b;border-color:var(--a)}
+@media(max-width:740px){
+ .guideHead{padding:8px 11px;gap:6px}
+ .guideHead h2{font-size:17px}
+ .guideHead h2 i{display:none}
+ #guideLanguage{font-size:13px;padding-inline:8px}
+ .guideLayout{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .guideLayout aside{padding:10px 0 2px;border-right:none;border-bottom:1px solid var(--frame);overflow:hidden}
+ .guideSearch{margin:0 12px 4px}
+ #guideLinks{display:none}
+ #guideTopics{display:block;width:calc(100% - 24px);margin:7px 12px;min-height:34px}
+ #guideText{padding:16px 18px 24px}
+ #guideText h3{font-size:19px;margin-bottom:15px}
+ #guideText p{font-size:14px}
+ #guideText h4{font-size:15px}
+ .guideKey{grid-template-columns:65px auto;font-size:14px}
+}
+@media(max-width:490px){
+ .language{width:30px}
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 322 67" class="wordmark" aria-hidden="true">
+ <defs>
+  <path id="lettering" fill-rule="evenodd" d="
+   M0 0H16V43H42V56H0Z
+   M52 0H94V14H62V42H94V56H52L46 50V6Z
+   M99 0H141L148 7V29L140 37H137L150 56H131L118 37H115V56H99ZM115 13V24H132V13Z
+   M154 22H179V35H154Z
+   M191 0H233V13H200V21H228L234 27V49L227 56H184V43H218V35H190L184 29V7Z
+   M238 0H282V14H268V56H252V14H238Z
+   M286 0H326L333 7V28L326 35H302V43H333V56H286V29L293 22H317V13H286Z"/>
+  <clipPath id="title-cut"><use href="#lettering" clip-rule="evenodd"/></clipPath>
+ </defs>
+ <g transform="translate(18 1) skewX(-16) scale(.903 1)" shape-rendering="crispEdges">
+  <use href="#lettering" y="9" fill="#541c74"/>
+  <use href="#lettering" y="5" fill="#a3287c"/>
+  <g clip-path="url(#title-cut)">
+   <path fill="#fff5d5" d="M0 0h334v56H0z"/>
+   <path fill="#ffdd62" d="M0 21h334v35H0z"/>
+   <path fill="#ff9047" d="M0 31h334v25H0z"/>
+   <path fill="#ff6990" d="M0 39h334v17H0z"/>
+   <path fill="#ff317b" d="M0 47h334v9H0z"/>
+  </g>
+ </g>
+</svg>
