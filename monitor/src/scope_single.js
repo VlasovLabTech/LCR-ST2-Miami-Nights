@@ -63,9 +63,9 @@ function singleScopeTools(onSetup,redraw,visibleRange){
   }
   function summary(frame,stats,units){
     const t5=frame.wave===5;
-    const range=frame.flags&1?tr('Clipping')+' · CLIP':t5?tr('ADC OK'):'';
+    const range=frame.flags&1?tr('Clipping')+' · ADC CLIP':'';
     const frequency=ScopeData.signalHz(f,stats.min,stats.max);
-    const status=t5?[triggerLabel(frame.trigger),frame.trigger?(frame.flags&2?tr('Locked')+' #100':tr('No edge · free run')):'',range].filter(Boolean).join(' · '):
+    const status=t5?[triggerLabel(frame.trigger),frame.trigger?(frame.flags&2?tr('Locked'):tr('No edge · free run')):'',range].filter(Boolean).join(' · '):
       [tr('Short window'),frame.rawVoltage?'V FILTER OFF':''].filter(Boolean).join(' · ');
     const step=t5?frame.step/144:0;
     const timing=t5?divLabel(frame.div)+' · Fs '+quantity(frame.hz/frame.step,'Hz',6)+' · Δt '+formatTime(step):

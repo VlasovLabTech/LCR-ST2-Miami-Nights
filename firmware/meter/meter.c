@@ -1,4 +1,4 @@
-/* VlasovLab ST2 beta. All state belongs to a single foreground consumer. */
+/* VlasovLab ST2. All state belongs to a single foreground consumer. */
 #include "meter.h"
 #include <math.h>
 #include <stddef.h>

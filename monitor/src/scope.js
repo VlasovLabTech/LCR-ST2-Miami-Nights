@@ -1,8 +1,8 @@
 const scope=(()=>{
   const panel=$('scope'),canvas=$('scopePlot'),frames=$('scopeFrames'),time=$('scopeTime'),axis=$('scopeAxis');
-  const {keys}=ScopeData;
-  const colors={U:'#58ebff',I:'#ff6eab',J1:'#ffda67',DAC:'#8ee8ac'};
-  const names={U:'Voltage',I:'Current',J1:'J1',DAC:'Drive table'};
+  const keys=['U','I','J1'];
+  const colors={U:'#58ebff',I:'#ff6eab',J1:'#ffda67'};
+  const names={U:'Voltage',I:'Current',J1:'J1'};
   const history=[],hidden=new Set();
   const sharedScope=()=>document.body.dataset.aiScope && state.type==='shared';
   let aiLast=0, aiPoll=0,connection=0;
@@ -11,26 +11,15 @@ const scope=(()=>{
   const fmt=(n,d=2)=>n.toFixed(d).replace('.',decimal()).replace(/^-/,'−');
   const signed=(n,d=2)=>(n>0?'+':'')+fmt(n,d);
   const scale=$('j1Scale'),divisions=[5,10,20,50,100,200,250,500,1000,2000,5000,10000,20000];
-  const block=$('scopeBlock'),j1Block=$('j1Block');
-  const tripButton=$('scopeWindows').querySelector('button'),tripKey='st2.scope.window.J1';
-  let tripVisible=true,tripRange;
-  try{tripVisible=localStorage.getItem(tripKey)!=='off';}catch{}
-  tripButton.onclick=()=>{
-    if(!tripRange)return;
-    tripVisible=!tripVisible;
-    try{localStorage.setItem(tripKey,tripVisible?'on':'off');}catch{}
-    windowControls();draw();
-  };
   let cycle,j1Ref,scaleLang;
   let pointsOnly=false;
-  const eligible=k=>!pointsOnly || k!=='DAC';
-  const visible=k=>eligible(k) && !hidden.has(k);
+  const visible=k=>!hidden.has(k);
   const alone=()=>cycle && visible('J1') && !available().some(k=>k!=='J1' && visible(k));
   function styleLabel(){
     const b=$('scopeStyle');
     b.setAttribute('aria-pressed',String(pointsOnly));
     b.querySelector('span').textContent=tr(pointsOnly?'Points':'Lines');
-    b.title=tr(pointsOnly?'Switch to lines and restore the DAC table':'Show only ADC points and hide the DAC table');
+    b.title=tr(pointsOnly?'Connect samples with lines':'Show individual samples');
     b.setAttribute('aria-label',b.title);
   }
   function traceStyle(points){
@@ -85,23 +74,6 @@ const scope=(()=>{
   const sourceId=()=>selected.journalId??(selected.source==='usb'?'usb'+selected.connection:selected.source);
   const reference=()=>j1Ref?.source===sourceId()?j1Ref:null;
   const midpoint=()=>reference()?.code??frame.pa2??2048;
-  const quietJ1=()=>frame.guardSelected;
-  const rangeLabel=([begin,end])=>begin+'–'+(end-1);
-  const blockLabel=f=>f.j1Index+'/'+f.blocks;
-  const guardMv=mean=>signed(ScopeData.j1mv(mean-frame.pa2),1)+' '+tr('mV');
-  function windowInfo(){
-    const w=frame.guardWindows;
-    return 'J1 '+blockLabel(frame)+' · PA2 · DC '+rangeLabel(w.warning)+' · '+guardMv(cycle.mean)+
-      ' / '+tr('Trip window')+' '+rangeLabel(w.trip)+' · '+guardMv(cycle.tripMean)+
-      ' / PRE '+rangeLabel(w.pre)+' · '+guardMv(cycle.preMean);
-  }
-  function windowControls(){
-    $('scopeWindows').hidden=!tripRange;
-    if(!tripRange)return;
-    tripButton.title=windowInfo();
-    tripButton.setAttribute('aria-label',tr('J1 trip window')+' '+rangeLabel(tripRange));
-    tripButton.setAttribute('aria-pressed',String(tripVisible));
-  }
   const mv=code=>ScopeData.j1mv(code-midpoint());
   function j1Axis(){
     const peak=Math.max(Math.abs(mv(stats.J1.min)),Math.abs(mv(stats.J1.max)));
@@ -121,12 +93,11 @@ const scope=(()=>{
     }
     const {step,overflow}=j1Axis(),ref=reference();
     scale.options[0].textContent=tr('Auto')+' · '+(scale.value==='auto'?step+' ':'')+unit;
-    $('j1Zero').title=tr(quietJ1()?'Use the warning window mean as J1 zero':'Use the last cycle of this block as J1 zero');
+    $('j1Zero').title=tr('Use this J1 reading as zero');
     $('j1Zero').setAttribute('aria-label',$('j1Zero').title);
     $('j1Zero').disabled=cycle.clipped;
     $('j1Clear').hidden=!ref;
-    const source='J1 · 0 '+tr('mV')+' ≈ '+tr('ADC')+' '+(ref?fmt(ref.code,3)+' · '+tr('Frame')+' #'+ref.id+
-      (ref.block?' · '+tr(ref.block):''):frame.j1Block?fmt(frame.pa2,4)+' · PA2':'2048 · '+tr('nominal midpoint'));
+    const source=ref?tr('Zero')+' · '+tr('Frame')+' #'+ref.id:tr('Show or hide trace');
     const warning=[cycle.clipped?tr('Near ADC rail'):'',overflow && visible('J1')?tr('Outside scale'):''].filter(Boolean).join(' · ');
     return {source,warning};
   }
@@ -159,7 +130,7 @@ const scope=(()=>{
     savedFrames.push(JSON.stringify({count:savedFrames.length+1,seq:f.seq,ms:f.ms,raw:item.raw})+'\n');
     if(savedFrames.length>=10000)collecting=false;
   }
-  let previousAxis='raw',singleAxis='physical',requested=null,setupToken='',setupTimeout;
+  let previousAxis='physical',singleAxis='physical',requested=null,setupToken='',setupTimeout;
   const tools=singleScopeTools(applyProfile,draw,()=>plot);
   function confirmSetup(ok,reason){
     requested=null;setupToken='';clearTimeout(setupTimeout);
@@ -195,7 +166,7 @@ const scope=(()=>{
   function baseline(k){
     if(dc())return frame.refSum/20;
     if(frame.wave===5)return frame.pa2;
-    return zero?.config===config(frame) && k!=='DAC'?zero.means[k]:2048;
+    return zero?.config===config(frame)?zero.means[k]:2048;
   }
   let lastMessage='',lastControl;
   function status(msg,busy=false){
@@ -260,21 +231,15 @@ const scope=(()=>{
     const final=['done','stopped'].includes(c.state);
     const names={starting:'Starting',setting:'Switching',waiting:'Waiting for contact',settling:'Settling',
       collecting:'Hold steady',monitoring:'Monitoring',releasing:'Returning control',done:'Release the tips',stopped:'Stopped'};
-    const pct=v=>v==null?'—':fmt(v)+'%';
     const parts=[tr(names[c.state]),c.label,c.step+'/'+c.total];
     if(c.state==='stopped')parts.push(tr(c.reason));
     if(c.state==='collecting')parts.push(c.collected+'/'+c.target);
-    if(q&&!final){
-      parts.push('U ×'+c.actual.gu+'   I ×'+c.actual.gi,'I H2 '+pct(q.I.h2),'H3 '+pct(q.I.h3),
-                 'THD₂₋₅ I '+pct(q.I.thd),'U '+pct(q.U.thd),...q.warnings.map(x=>tr(x)));
-    }
+    if(q?.warnings.length&&!final)parts.push(tr('Check the signal'));
     if(c.results.length){
       const bad=c.results.filter(x=>x.rejected).length;
       if(bad)parts.push(tr('Excluded')+' '+bad);
-      if(final)parts.push(...c.results.map(x=>
-        x.hz/1000+'k '+fmt(x.level,1)+'V '+x.method.toUpperCase()+' I×'+(x.gi||1)+' '+
-        (x.rejected?(x.quality?.I?.thd!=null&&x.rejected==='I THD'?'THD '+pct(x.quality.I.thd):tr(x.rejected)):
-        fmt(x.median_nH,1)+' '+tr('nH')+(x.warnings.length?' *':''))));
+      if(final)parts.push(...c.results.filter(x=>!x.rejected).map(x=>
+        x.hz/1000+' kHz '+fmt(x.level,1)+' V '+fmt(x.median_nH,1)+' '+tr('nH')+(x.warnings.length?' *':'')));
       if(final&&c.results.some(x=>x.warnings?.length))parts.push(tr('* Check voltage waveform'));
     }
     el.classList.toggle('warn',c.state==='stopped'||!!(!final&&q?.warnings.length));
@@ -422,23 +387,10 @@ const scope=(()=>{
   function select(item){
     if(!repeating||item.source!=='ai')showControl(null);
     panel.classList.remove('waitingFrame');
-    const raw=item.data,split=raw.tail && raw.j1Block;
-    block.hidden=!raw.tail;
-    block.options[0].textContent=split?'U/I · 1/'+raw.blocks:tr('First block');
-    block.options[1].textContent=split?'U/I · '+tr('Measure')+' '+raw.blocks+'/'+raw.blocks:tr('Last block');
-    j1Block.hidden=!split;
-    // Keep an explicit start view while stepping the same file or live source.
-    if(selected?.source!==item.source || selected?.connection!==item.connection ||
-       (frame?.refSum>>>24)!==(raw.refSum>>>24) || (item.source==='file' && selected!==item))j1Block.value='guard';
-    if(split){
-      const first=raw.guardWindows.firstBlock||1;
-      j1Block.options[0].textContent='J1 · Guard '+raw.j1Block+'/'+raw.blocks;
-      j1Block.options[1].textContent='J1 · '+tr(first===1?'Start':'Earlier block')+' '+first+'/'+raw.blocks;
-      j1Block.title=tr('J1 block')+' · Ext Volt '+raw.j1Block+'/'+raw.blocks;
-    }
-    const next=ScopeData.view(raw,block.value==='last',j1Block.value==='edge');
-    const same=frame && config(frame)===config(next) && frame.DAC.length===next.DAC.length &&
-      frame.guardSelected===next.guardSelected && frame.j1Block===next.j1Block;
+    // Measure U/I on the settled pair and J1 on the block selected by the firmware.
+    // The full capture stays intact in selected.data for replay and CSV.
+    const next=ScopeData.view(item.data,true,false);
+    const same=frame && config(frame)===config(next) && frame.j1Block===next.j1Block;
     const wasSingle=frame && single();
     selected=item;frame=next;cycle=ScopeData.j1Cycle(frame);
     if(single() && !wasSingle){previousAxis=axis.value;axis.value=singleAxis;}
@@ -449,8 +401,6 @@ const scope=(()=>{
     const currentUSB=item.source==='usb' && selected===history[0] && item.connection===connection;
     tools.setFrame(frame,item.source==='usb' && !currentUSB?'history':item.source,same);
     sequenceLabel();
-    tripRange=ScopeData.windows(frame).J1?.range;
-    windowControls();
     scopeDemo?.refresh(item);
     if(!same)zoom=mouse=drag=null;
     if(!available().some(visible))hidden.delete(available()[0]);
@@ -476,14 +426,12 @@ const scope=(()=>{
     const f=frame,rate=f.hz/f.step;
     const signal=dc()?'V · DC':f.wave===5?'Scope · J1':ST2.modes[f.mode]+' · '+quantity(ST2.frequencies[f.fi],'Hz')+' · '+
       tr(['Sine','Pulse','Wide pulse','Probe'][f.wave]);
-    const order=f.lab?' · '+(f.J1.length?'J1 → U → I':'U → I')+' · N='+f.interval:'';
-    html('scopeSignal',esc(signal)+'<span>'+esc(order)+'</span>'+
-      (f.guardWarn?' <strong id="scopeGuard" title="'+esc(tr('Warning at capture'))+'">! DC</strong>':''));
-    const specs=f.wave===5?'400 '+tr('samples')+' · PA2 '+fmt(f.pa2,4)+' · Q15 '+f.amp:dc()?tr('32 ADC results · 256× oversampling · PA2 reference')+' '+fmt(baseline('J1')):
-      [f.wave?f.amp?'DAC ±'+f.amp:tr('Pulse'):quantity(ST2.levels[f.level],'V'),quantity(f.ref,'ohm'),
-       f.U.length+' '+tr('samples per channel'),number(rate/1e6>=1?rate/1e6:rate/1e3,5)+' '+tr(rate>=1e6?'MS/s':'kS/s')].join(' · ');
+    html('scopeSignal',esc(signal)+(f.guardWarn?' <strong id="scopeGuard" title="'+esc(tr('Warning at capture'))+'">! '+esc(tr('External voltage'))+'</strong>':''));
+    const specs=[!f.wave?quantity(ST2.levels[f.level],'V'):'',
+      (single()?f.J1.length:f.U.length)+' '+tr(single()?'samples':'samples per channel'),
+      dc()?'':rate<1000?quantity(rate,'Hz',6):number(rate>=1e6?rate/1e6:rate/1e3,5)+' '+tr(rate>=1e6?'MS/s':'kS/s')].filter(Boolean).join(' · ');
     txt('scopeDetails',specs);
-    panel.dataset.info=signal+order+' · '+specs+(dc()?'':' · '+timeLabel(1e6/rate)+' / '+tr('sample'));
+    panel.dataset.info=signal+' · '+specs+(dc()?'':' · '+timeLabel(1e6/rate)+' / '+tr('sample'));
     $('scopeSignal').title=$('scopeDetails').title=panel.dataset.info;
     time.hidden=$('scopeZero').hidden=single();
     stats={};
@@ -522,17 +470,16 @@ const scope=(()=>{
       const {min,max,mean}=stats[k],delta=mean-baseline(k);
       const gain=k==='U'?frame.gu:k==='I'?frame.gi:k==='J1'?frame.jgain:null;
       button.setAttribute('aria-pressed',String(visible(k)));
-      button.disabled=!eligible(k);
-      button.title=tr(eligible(k)?'Show or hide trace':'Points show ADC samples only. The DAC table is hidden.');
+      button.title=tr('Show or hide trace');
       const label=k==='J1'?k:k+' · '+tr(names[k]);
-      const info=dc()?'PA1':gain?'×'+gain:k==='DAC'?frame.DAC.length+' '+tr('points'):'';
+      const info=gain?'×'+gain:'';
       const rail=min===0 || max===(dc()?65535:4095);
       const difference=dc()?'Δ '+signed(delta*ScopeData.unitsPerCode(frame,k),4)+' '+tr('V'):'Δ '+signed(delta);
       const units=stats[k].units=channelUnits(k);
       button.classList.toggle('converted',!!units);
       if(single()){
         button.innerHTML=tools.summary(frame,stats[k],units);
-        button.title=tr('ADC')+' · '+fmt(mean)+' · '+min+' … '+max+' · PA2 '+fmt(baseline(k),4);
+        button.title=tr('J1 signal');
         return;
       }
       if(units){
@@ -541,50 +488,31 @@ const scope=(()=>{
         button.innerHTML='<b>'+label+'<small>'+info+'</small></b><div class="stat"><strong>DC '+
           units.reading(mean)+'</strong><span>p-p '+units.span+'</span></div>'+
           '<div class="range"><span>'+units.range+'</span>'+warning+'</div>';
-        button.title=tr('Mean')+' · '+tr('ADC')+' '+fmt(mean)+' · '+min+' … '+max+' · '+tr('Show or hide trace');
       }else if(!cycle || k!=='J1'){
         button.innerHTML='<b>'+label+'<small>'+info+'</small></b><div class="stat"><small>'+tr('Mean')+'</small><strong>'+fmt(mean)+
         '</strong><span>'+difference+'</span></div><div class="range"><span>'+min+' … '+max+'</span>'+
         (rail?'<em>'+tr('At rail')+'</em>':'')+'<span>p-p '+(max-min)+'</span></div>';
       }else{
-        const unit=tr('mV'),average=tr('ADC')+' · '+tr('Mean')+' '+fmt(mean);
-        const info=frame.j1Block?(quietJ1()?'Ext Volt':tr(frame.j1Index===1?'Start':'Earlier block'))+' · '+blockLabel(frame):tr('Last cycle')+' · '+cycle.n;
-        const trip=tripRange && cycle.n!==tripRange[1]-tripRange[0]?
-          '<span>'+tr('Trip mean')+' '+guardMv(cycle.tripMean)+' · PA2</span>':'';
-        button.innerHTML='<b>J1 ×1<small>'+info+'</small></b>'+
+        const unit=tr('mV');
+        const range=signed(mv(cycle.min),1)+' … '+signed(mv(cycle.max),1)+' '+unit;
+        button.innerHTML='<b>J1<small>×1</small></b>'+
           '<div class="stat"><strong>DC '+signed(mv(cycle.mean),1)+' '+unit+'</strong>'+
           '<span>p-p '+fmt(ScopeData.j1mv(cycle.max-cycle.min),1)+' '+unit+'</span></div>'+
-          '<div class="range"><em id="j1Warning">'+j1.warning+'</em>'+
-          (trip||((j1.warning?'':'<span>'+average+'</span>')+'<span>'+min+' … '+max+'</span>'))+'</div>';
-        button.title=j1.source+'\n'+average+' · '+min+' … '+max+'\n'+(quietJ1()?tr('DC and p-p use the warning window.'):tr('DC and p-p use the last cycle. ADC statistics cover the full block.'));
-        if(tripRange)button.title+='\n'+windowInfo();
+          '<div class="range"><span>'+range+'</span><em id="j1Warning">'+j1.warning+'</em></div>';
+        button.title=j1.source;
       }
     });
-    const note=dc()?[tr('PA1 hardware results, 16 counts per ADC step. ΔV uses the measured PA2 reference before calibration. Times are in milliseconds.')]:
-      [tr('U and I are sequential ADC windows.'),
-       frame.J1.length?'':tr('J1 is inactive in this mode.'),
-       ref?tr('Δ compares each ADC mean to the saved zero.'):tr('Δ is the mean minus code 2048. Use a known zero to check offset at the tips.'),
-       frame.DAC.length?tr('DAC shows the programmed table from index 0. Its phase is illustrative.'):tr('This recording has no DAC table.')];
-    if(!alone() && !single() && axis.value==='physical'){
-      note[2]=tr('U and I are estimates at 3.3 V using each gain and Rref. Sign follows ADC polarity.')+' '+
-        (ref?tr('Zero')+' · U/I #'+zero.seq:tr('Zero')+' · U/I '+tr('ADC')+' 2048')+'.';
-    }
-    if(!dc() && pointsOnly)note[3]=frame.DAC.length?tr('Points show ADC samples only. The DAC table is hidden.'):'';
-    if(axis.value==='fit')note.push(tr('Each trace has its own vertical scale.'));
-    if(frame.tail)note.push(tr('U and I in the last block feed the meter.'));
-    if(cycle){
-      if(alone())note.length=0;
-      if(frame.j1Block){
-        note.unshift((quietJ1()?tr('DC and p-p use the warning window.'):tr('Select the Ext Volt block'))+
-          ' · PA2 '+fmt(frame.pa2,4)+' · '+tr('Warning at capture')+' '+(frame.guardWarn?'ON':'OFF'));
-      }else note.unshift(tr('LCR J1 ×1 ≈ 220/13 mV per code. SCP1 has no PA2 reading. DC and p-p use the last cycle of this block. Ext Volt is separate.'));
-      note.unshift(j1.source+'.');
-    }
     showScopeY(stats.J1?.units);
-    if(frame.wave===5)note.splice(0,note.length,tr('Each frame contains 400 J1 samples. The timebase sets the hardware step. Repeat cadence is independent.'));
-    if(dc())note.push(tr('This short window uses individual device timestamps. V FILTER OFF only changes the voltage monitor stream.'));
-    if(tripRange)note.push(windowInfo()+'.');
-    panel.dataset.note=note.filter(Boolean).join(' ');
+    const note=[];
+    if(frame.wave===5)note.push(tr('The timebase and refresh rate are independent.'));
+    else if(dc())note.push(tr('Use Scope for faster signals.'));
+    else{
+      if(axis.value==='fit')note.push(tr('Each trace has its own vertical scale.'));
+      if(axis.value==='physical')note.push(tr('Voltage and current are estimates.'));
+      if(ref)note.push(tr('Zero')+' · U/I #'+zero.seq);
+      if(cycle && reference())note.push('J1 · '+j1.source);
+    }
+    panel.dataset.note=note.join(' ');
     draw();
   }
   async function importFile(file){
@@ -647,7 +575,7 @@ const scope=(()=>{
     });
     if(!coded && !scales.length)left=12;
     const right=W-(j1?(W<580?60:74):19);
-    const top=j1 || frame.guardSelected || scales.length?(H<175?20:24):14,bottom=H-(H<175?23:32);
+    const top=j1 || scales.length?(H<175?20:24):14,bottom=H-(H<175?23:32);
     const domain=duration(),origin=alone()?at('J1',0):0;
     if(zoom && (zoom[1]>domain || zoom[0]<origin))zoom=null;
     $('scopeZoom').hidden=!zoom;
@@ -721,14 +649,6 @@ const scope=(()=>{
       ctx.fillText(number(t/unit,5)+(i===cols?' '+tr(ms?'ms':'µs'):''),p,bottom+(H<175?14:17));
     }
     const offset=sampleOffset('J1');
-    const guard=tripVisible && tripRange;
-    if(guard && at('J1',guard[0])<end && at('J1',guard[1])>start){
-      const label='J1 · '+tr('Trip window')+' '+rangeLabel(guard);
-      if(ctx.measureText(label).width+8<right-left){
-        ctx.fillStyle=colors.J1;ctx.textAlign='center';
-        ctx.fillText(label,(left+right)/2,titleY);
-      }
-    }
     ctx.save();ctx.beginPath();ctx.rect(left,top-3,right-left,bottom-top+6);ctx.clip();
     if(converted.length)line(left,(bottom+top)/2,right,(bottom+top)/2,'#aea5cb80');
     if(!fit){
@@ -742,7 +662,7 @@ const scope=(()=>{
     }
     if(!single()){
       const period=1e6/ST2.frequencies[frame.fi];
-      const windows=alone()?['J1']:sequential()?available().filter(k=>k!=='DAC'):['U'];
+      const windows=alone()?['J1']:sequential()?available():['U'];
       for(const k of windows){
         const t=at(k,sampleOffset(k)),until=at(k,sampleOffset(k)+frame[k].length);
         if(sequential()){
@@ -753,14 +673,6 @@ const scope=(()=>{
           const p=x(t+j*period);
           line(p,top,p,bottom,'#705789');
         }
-      }
-    }
-    if(guard){
-      const a=x(at('J1',guard[0])),b=x(at('J1',guard[1]));
-      if(a<right && b>left){
-        ctx.fillStyle=colors.J1+'10';ctx.strokeStyle=colors.J1+'cb';
-        ctx.fillRect(a,top+2,b-a,bottom-top-4);
-        ctx.strokeRect(a,top+2,b-a,bottom-top-4);
       }
     }
     if(j1){
@@ -775,32 +687,25 @@ const scope=(()=>{
     const last=dc()?end:Math.min(end,domain-frame.step*1e6/frame.hz);
     const cursor=Math.min(end,Math.max(start,snapCursor(Math.min(last,Math.max(start,pos)),traces)));
     const read=[];
-    // The exported DAC table describes the nominal sine, not the held
-    // voltage in the pause. Do not extend it across missing DMA blocks.
-    const showDrive=t=>(!frame.j1Block && !frame.aux) || !sequential() ||
-      (t>=at('U',0) && t<at('U',400)) || (t>=at('I',0) && t<at('I',400));
     for(const k of traces.slice().reverse()){
-      const data=frame[k],dac=k==='DAC';
+      const data=frame[k];
       const skip=sampleOffset(k);
-      const n=dac?Math.ceil(domain*frame.hz/1e6/frame.dacStep):data.length+skip;
+      const n=data.length+skip;
       const dt=dc()?0:at(k,1)-at(k,0);
       if(!dc() && (at(k,0)>end || at(k,n)<start))continue;
       const first=dc()?0:Math.max(skip,Math.floor((start-at(k,0))/dt)-1);
       const last=dc()?n:Math.min(n,Math.ceil((end-at(k,0))/dt)+2);
-      ctx.beginPath();ctx.strokeStyle=colors[k];ctx.lineWidth=dac?1.3:1.9;ctx.lineJoin='round';
-      if(dac){ctx.globalAlpha=.78;ctx.setLineDash([5,4]);}
+      ctx.beginPath();ctx.strokeStyle=colors[k];ctx.lineWidth=1.9;ctx.lineJoin='round';
       const spacing=x(dt)-x(0);
       const dots=pointsOnly || dc() || spacing>6;
       const radius=dc()?2.3:Math.min(2.6,Math.max(.85,spacing*.36));
       if(dots)ctx.fillStyle=colors[k];
       let penDown=false;
       for(let i=first;i<last;i++){
-        if(dac && !showDrive(at(k,i))){penDown=false;continue;}
         const a=x(at(k,i)),b=y(k,data[(i-skip)%data.length]);
         if(!pointsOnly){
           if(!penDown)ctx.moveTo(a,b);else ctx.lineTo(a,b);
           penDown=true;
-          if(dac)ctx.lineTo(x(at(k,i+1)),b);
         }
         if(pointsOnly){
           ctx.moveTo(a+radius,b);ctx.arc(a,b,radius,0,Math.PI*2);
@@ -808,19 +713,18 @@ const scope=(()=>{
       }
       if(pointsOnly)ctx.fill();else ctx.stroke();
       ctx.setLineDash([]);ctx.globalAlpha=1;
-      if(dac && !showDrive(cursor))continue;
       if(cursor<at(k,skip) || (!dc() && cursor>=at(k,n)))continue;
       let j=0;
       if(dc()){
         for(let i=1;i<n;i++)if(Math.abs(at(k,i)-cursor)<Math.abs(at(k,j)-cursor))j=i;
-      }else j=Math.min(n-1,(dac?Math.floor:Math.round)((cursor-at(k,0))/dt+1e-8));
+      }else j=Math.min(n-1,Math.round((cursor-at(k,0))/dt+1e-8));
       if(j<skip)continue;
       const code=data[(j-skip)%data.length];
       ctx.fillStyle=colors[k];ctx.beginPath();ctx.arc(x(at(k,j)),y(k,code),3.7,0,Math.PI*2);ctx.fill();
       const value=stats[k].units?stats[k].units.reading(code):
         (k==='J1' && j1?.step)?signed(mv(code),1)+' '+tr('mV'):
-        relative && !dac && !(k==='J1' && j1)?signed(code-baseline(k)):String(code);
-      read.unshift({k,index:dac?j%data.length:j,code,value});
+        relative && !(k==='J1' && j1)?signed(code-baseline(k)):String(code);
+      read.unshift({k,index:j,code,value});
     }
     ctx.lineWidth=1;line(x(cursor),top,x(cursor),bottom,'#ece3ff99');
     if(single())tools.overlay(ctx,x,top,bottom,start,end,line);
@@ -841,7 +745,7 @@ const scope=(()=>{
     const dt=frame.step*1e6/frame.hz;
     for(const k of traces){
       const size=sampleOffset(k)+frame[k].length;
-      if(k==='DAC' || t<at(k,sampleOffset(k)) || t>=at(k,size))continue;
+      if(t<at(k,sampleOffset(k)) || t>=at(k,size))continue;
       return at(k,Math.min(size-1,Math.round((t-at(k,0))/dt)));
     }
     return t;
@@ -854,13 +758,7 @@ const scope=(()=>{
         ' title="'+esc(description)+'">'+esc(value)+'</span>');
     }
     add(timeLabel(t),timeLabel(t),'','readTime');
-    const adc=read.find(sample=>sample.k!=='DAC');
-    if(adc)add('#'+adc.index,tr('ADC sample')+' '+adc.index,'','readIndex');
-    for(const {k,index,code,value} of read){
-      if(k==='DAC')add('#'+index,tr('DAC table index')+' '+index,k,'readIndex');
-      const raw=value===String(code)?'':' · '+tr('ADC')+' '+code;
-      add(value,k+' · '+value+raw,k,'readValue');
-    }
+    for(const {k,value} of read)add(value,k+' · '+value,k,'readValue');
     if(single()){
       const delta=tools.delta(stats.J1.units);
       if(delta)add(delta,delta,'','scopeDelta');
@@ -914,7 +812,6 @@ const scope=(()=>{
   axis.onchange=update;
   scopeY.onchange=update;
   $('scopeStyle').onclick=()=>traceStyle(!pointsOnly);
-  block.onchange=j1Block.onchange=()=>{if(selected)select(selected);};
   $('scopeJump').onfocus=()=>scopeDemo?.pause(selected);
   $('scopeJump').onchange=e=>{
     const counts=selected.file.counts,i=counts.indexOf(Number(e.target.value));
@@ -925,7 +822,7 @@ const scope=(()=>{
   $('j1Zero').onclick=()=>{
     if(!cycle || cycle.clipped)return;
     const id=selected.file?.counts?.[selected.index]??selected.count??frame.seq;
-    j1Ref={source:sourceId(),code:cycle.mean,id,block:frame.j1Block?'J1 '+blockLabel(frame):frame.tail?(frame.last?'Last block':'First block'):null};
+    j1Ref={source:sourceId(),code:cycle.mean,id};
     hidden.delete('J1');update();
   };
   $('j1Clear').onclick=()=>{j1Ref=null;update();};
@@ -942,7 +839,7 @@ const scope=(()=>{
     $('scopeLive').setAttribute('aria-pressed','true');
     capture();
   };
-  $('openScope').onclick=$('diagScope').onclick=open;
+  $('openScope').onclick=open;
   function close(){
     if(panel.hidden)return;
     stop();importId++;drag=null;

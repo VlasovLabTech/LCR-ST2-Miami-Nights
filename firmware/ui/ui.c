@@ -2,11 +2,11 @@
  * Called from the foreground. No heap, no framebuffer, no interrupts here. */
 #include "ui.h"
 #include <string.h>
-#include "../assets/mn_face_D.h"
-#include "../assets/mn_raster.h"
-#include "../assets/splash/turbo_palms.h"
-#include "../assets/splash/miami_off.h"
-#include "../assets/splash/scanline30.h"
+#include "mn_face_D.h"
+#include "mn_raster.h"
+#include "splash/turbo_palms.h"
+#include "splash/miami_off.h"
+#include "splash/scanline30.h"
 
 #include "../version.h"
 #ifndef UI_VERSION

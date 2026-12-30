@@ -2,16 +2,13 @@
 #include "hal/hal.h"
 #include "hal/ac_watch.h"
 
-#if J1_LAB != 1 && J1_LAB != 2
-#error "Choose J1_LAB=1 (control) or 2 (probe)"
-#endif
+enum { SCOPE_J1_LAYOUT=2 };
 // Compatible with T11. Snapshot with the exact J1/U/I frame, never at USB send time.
 typedef struct {
-    uint32_t hits;          // qualifying 1X apertures since reset
-    int16_t last_mv;        // signed J1 on the latest hit
+    uint8_t reserved[6];   // Former diagnostic fields. Send zero for SCP03 readers.
     uint16_t windows;       // complete guarded pairs since reset, modulo 65536
     uint16_t limit_mv;
-    uint16_t flags;         // bit 0 OPEN, bit 1 this frame qualified for 1X
+    uint16_t flags;         // bit 0 OPEN
 } GuardSample;
 _Static_assert(sizeof(GuardSample)==12,"T11 scope extension");
 typedef struct {
@@ -26,8 +23,8 @@ typedef struct {
     uint16_t interval;
     GuardSample guard;
     AcCapture *capture;
-} LabFrame;
-_Static_assert(sizeof(LabFrame)%4==0,"aligned DMA copies");
+} LcrFrame;
+_Static_assert(sizeof(LcrFrame)%4==0,"aligned DMA copies");
 
 // Single foreground owner. Never retain a HAL pointer across calls.
 typedef struct {
@@ -43,5 +40,5 @@ bool scope_packet(uint32_t words[16],uint32_t now);
 void scope_restart(void);
 void scope_ac(const MeterPlan *,const HalSample *,const uint16_t *dac,
               unsigned points,unsigned adc_step,unsigned dac_step,unsigned blocks,
-              const LabFrame *lab,uint32_t guard_info);
+              const LcrFrame *frame_data,uint32_t guard_info);
 void scope_dc(uint16_t code,uint32_t ref_sum,uint32_t seq,const MeterPlan *);

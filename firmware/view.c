@@ -176,7 +176,7 @@ static void dialog(UiView *v){
     switch(a.dialog){
     case CONFIRM:
         put(v->title,name[a.setting]);
-        put(v->dialog.line1,a.setting==RESET?"RESET BETA SETTINGS?":"RESTART DEVICE?");
+        put(v->dialog.line1,a.setting==RESET?"RESET SETTINGS?":"RESTART DEVICE?");
         if(a.setting==RESET)put(v->dialog.line2,"KEEP BOTH OEM TABLES");
         buttons(v,"CANCEL","CONFIRM");return;
     case SAVE_FAIL:

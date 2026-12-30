@@ -54,7 +54,7 @@ static bool apply_plan(void){
     if(a.page==UI_LCR && a.dialog!=CAL_RUN && app_mode()<=M_L){
         // Only tag the HAL copy. VL, H1 and remote settings use the original plan.
         MeterPlan p=*meter_plan();
-        if(p.wave==M_SINE && !p.side)p.side=LAB_LCR;
+        if(p.wave==M_SINE && !p.side)p.side=LCR_PAIRED;
         return hal_plan(&p);
     }
     if(a.page==UI_WATCH || a.page==UI_TIMER || a.page==UI_TREND ||

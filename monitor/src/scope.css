@@ -68,19 +68,6 @@
 #scopeStyle svg{width:20px;height:16px}
 #scopeStyle[aria-pressed=false] svg:nth-child(2),#scopeStyle[aria-pressed=true] svg:first-child{display:none}
 #scopeLive[aria-pressed=true]{color:var(--green);border-color:currentColor}
-#scopeWindows{display:flex;--trace:#ffda67}
-#scopeWindows button{font:600 13px var(--mono);position:relative;padding:0;width:36px;background:transparent;color:var(--trace)}
-#scopeWindows button:after{content:"";position:absolute;inset:7px 5px;border:1px dashed;border-radius:2px}
-#scopeWindows button[aria-pressed=true]{background:color-mix(in srgb,var(--trace) 12%,var(--bg));border-color:var(--trace)}
-#scopeWindows button[aria-pressed=false]:not(:hover){color:var(--mute)}
-#scopeWindows button:hover{border-color:currentColor}
-#j1Tools:has(#j1Block:not([hidden])) b{display:none}
-#j1Block{max-width:145px}
-@media(max-width:780px),(max-height:615px){
- #scopeWindows button{width:30px;font-size:12px}
- #scopeWindows button:after{inset:5px 3px}
- #j1Block{max-width:122px}
-}
 @media(max-width:385px){
  #j1Tools{max-width:100%}
  #j1Tools select{flex:1}
@@ -96,10 +83,7 @@
 #scopeRead{min-height:24px;font:600 clamp(14px,1.08vw,17px) var(--mono);color:var(--text);gap:6px clamp(14px,2vw,36px);
  justify-content:center;flex-wrap:wrap;line-height:1.35}
 #scopeRead span{white-space:nowrap}
-#scopeRead .readIndex{font-weight:400;color:var(--mute)}
 #scopeRead .readTime{padding-right:clamp(14px,2vw,36px);border-right:1px solid var(--frame)}
-#scopeRead .readIndex[data-channel=DAC]{padding-left:clamp(14px,2vw,36px);border-left:1px solid var(--frame)}
-#scopeRead .readIndex[data-channel=DAC]+span{margin-left:-.6em}
 #scopeChannels .converted .stat{gap:7px}
 #scopeChannels .converted strong{font-size:clamp(14px,1.25vw,18px)}
 #scopeChannels .converted .range{gap:5px}
@@ -129,7 +113,7 @@
  #scopeDetails{font-size:12px}
  #scopeTitle i,#scopeClose span{display:none}
  #scopeClose{padding:0;width:36px;min-height:36px}
- #scopeChannels{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #scopeChannels{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
  #scopeChannels:has(button:only-child){grid-template-columns:1fr}
  .scopeTools,#j1Tools{gap:5px}
@@ -137,8 +121,6 @@
  .scopeTools button:not(.icon){padding-inline:7px}
  #scopeStyle{width:36px}
  #scopeStyle span{display:none}
- .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero){width:34px}
- .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero) span{display:none}
  #scopeControl{font-size:12px}
 }
 @media(max-width:930px){
@@ -165,7 +147,6 @@
  .scopeTools button:not(.icon){padding-inline:5px}
  #scopeRead{font-size:13px;gap:5px 10px}
  #scopeRead .readTime{padding-right:10px}
- #scopeRead .readIndex[data-channel=DAC]{padding-left:10px}
  .scopeHead{--banner:74px}
  #scopeTitle{font-size:17px}
  #scope:has(#scopeSave:not([hidden])) #scopeTitle{display:none}
@@ -249,10 +230,8 @@
  #scope .scopeHead .actions,.scopeHead{gap:2px}
  #scopeRead{font-size:11px;gap:3px 6px}
  #scopeRead .readTime{padding-right:6px}
- #scopeRead .readIndex[data-channel=DAC]{padding-left:6px}
 }
 @media(max-height:400px) and (min-width:560px) and (max-width:960px){
- #scope:has(#j1Block:not([hidden])) .scopeHead{--banner:36px}
  #scopeChannels button{padding-block:3px;line-height:1.12}
  .scopeTools{row-gap:3px}
  #scope .scopeGrid{min-height:112px}

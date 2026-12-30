@@ -147,8 +147,6 @@ body:has(.chart.full){overflow:hidden}
 #cursorTip{color:var(--mute);font:13px "Segoe UI",sans-serif}
 #hideCursors{width:28px}
 #markHere{padding-inline:9px;color:var(--a)}
-#diagPurpose{max-width:none;color:var(--text);margin-bottom:4px}
-#diagInfo{margin-top:0;max-width:none}
 @media(max-width:1060px){#cursorTip{font-size:12px}#readCursors,#cursorValues,#referenceRead,#referenceValues{gap:4px 10px;font-size:13px}}
 @media(max-width:640px){#removeReference span,#markHere span{display:none}#cursorTip{width:100%}#markHere{padding-inline:6px}}
 .a{color:var(--a)}.b{color:var(--b)}
@@ -198,10 +196,10 @@ p{color:var(--mute);line-height:1.6;margin:8px 0 20px;max-width:82ch}
 .archiveItem strong{display:block;margin-bottom:4px}
 .archiveItem small{color:var(--mute);font-size:14px}
 .archiveItem .actions{gap:7px;flex-wrap:wrap}
-#system{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#system section{padding:22px 24px;border-right:1px solid var(--frame)}
-#system section:last-child{border:0}
-.cal{margin-top:20px;padding:22px 24px}
+.cal{margin-top:20px;padding:22px 24px;max-width:820px}
+.cal .line{flex-wrap:wrap;gap:8px}
+#calState{color:var(--a)}
+.calNotice{border-left:3px solid var(--warn);padding:8px 14px;color:var(--text);background:#ffcb4210}
 .cal .actions{flex-wrap:wrap}
 .cal p:last-of-type{margin-bottom:0}
 #calActions .actions{margin-top:20px}
@@ -247,7 +245,6 @@ dialog li{margin-bottom:5px}
  .display{min-height:54px;gap:6px}.plotTools{gap:8px}.seg button,.seg button:not(:disabled):hover{padding-inline:7px}
  #plotState .amount,#plotState .liveText,#plotState .dot{display:none}.channel span{font-size:13px}.legend{gap:11px}.tableTools{padding-inline:12px}.tableTools nav{gap:14px}
  .tableTools nav button{gap:5px}#save span{display:none}#save{padding:0 4px}
- #system{grid-template-columns:repeat(2,minmax(0,1fr))}#system section:last-child{border-top:1px solid var(--soft)}
 }
 @media(max-width:760px){
 
@@ -278,7 +275,6 @@ dialog li{margin-bottom:5px}
  .tableTools{gap:5px;padding-inline:8px}.tableTools nav{width:100%;gap:7px;overflow-x:auto}.tableTools nav i{display:none}
  .tableTools nav button{font-size:13px;gap:3px}.tableTools .actions{gap:4px}
  th:first-child,td:first-child{padding-left:14px}
- #system{display:block}#system section{border:0;border-bottom:1px solid var(--frame)}
  .sectionHead .actions button{padding:0 10px;font-size:13px}.archiveItem,.cal{padding:16px}.archiveItem .actions{width:100%}
  footer{gap:5px}#readCursors,#referenceRead{margin-inline:12px;font-size:13px;gap:7px}
 }

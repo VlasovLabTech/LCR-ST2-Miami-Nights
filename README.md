@@ -1,12 +1,18 @@
 # LCR-ST2 · Miami Nights
 
+> [!WARNING]
+> **USB in 2.1 is for private testing only.** This build uses the [shared test ID `1209:0001`](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID.
+> VlasovLabTech has [requested a dedicated PID in #1527](https://github.com/pidcodes/pidcodes.github.com/pull/1527). At release time, `1209:5A21` is pending and is not used in this build.
+
 [На русском](README.ru.md) · [VlasovLab](https://vlasovlab.ru/en/) · [User guide](docs/LCR-ST2-Miami-Nights-EN.pdf)
 
 Alternative firmware for the **FNIRSI LCR-ST2** measuring tweezers and an offline USB monitor for the desktop. We worked on steadier readings at low inductance, extended the diode test range and added a voltage history you can read right on the meter.
 
-> **1.10.0 RC3 · Private bench tests only.** This is an independent VlasovLab pre-release. The included BIN rebuilds byte for byte with the toolchain below. Hardware testing is in progress. Read the [limits](#limits) before flashing.
+> **Testing for 2.1.** The binary rebuilds from source. Hardware checks covered the preceding RC3. The final image with its new USB name was checked in emulation. Read the [limits](#limits) before flashing.
 >
 > **USB and external voltage.** With USB connected to a computer, readings can be distorted. EXT VOLT GUARD missed a warning during a reverse-polarity test. The cutoff itself was not tested in that case. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components.
+
+Windows uses its built-in HID driver. Use this release of the monitor and select **LCR-ST2 Miami Nights**. The monitor also recognizes the earlier **VlasovLab ST2** name. Some pulsed signals may go undetected even on battery power. RESET keeps FACTORY, WORKING and built-in corrections but clears USER. CAL TX in Calibration exports FACTORY and WORKING only.
 
 | Main menu | Low inductance |
 |:---:|:---:|
@@ -20,7 +26,7 @@ These LCD examples illustrate the controls. The number of digits on screen does 
 
 | File | Purpose |
 | --- | --- |
-| [ST210RC3.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/firmware/bin/ST210RC3.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
+| [ST2V21.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/firmware/bin/ST2V21.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
 | [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Download and open locally. Includes Monitor and Scope, English and Russian. |
 | [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
 | [Русская инструкция](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide.html) | Руководство пользователя на русском. |
@@ -31,14 +37,14 @@ Save HTML files with the **.html** extension. Keep both guide files in the same 
 ## Try it on your desk
 
 1. Open the monitor in desktop Chrome or Edge. Try the simulated readings before connecting a meter. Press **S** to see a generated 10 Hz sine wave.
-2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **VlasovLab ST2**. Check that the Demo badge changes to USB.
+2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **LCR-ST2 Miami Nights**. Check that the Demo badge changes to USB.
 3. Start recording, press **M** to mark an event and export the session as CSV. Save scope frames separately in Scope. Use **F1** for shortcuts.
 
-## Installing RC3
+## Installing 2.1
 
-Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST210RC3.sha256), for example with `Get-FileHash .\ST210RC3.BIN -Algorithm SHA256` in PowerShell.
+Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST2V21.sha256), for example with `Get-FileHash .\ST2V21.BIN -Algorithm SHA256` in PowerShell.
 
-Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST210RC3.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 2 of the guide.
+Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST2V21.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 2 of the guide.
 
 ## On the meter
 
@@ -63,7 +69,7 @@ python firmware/build.py --repeat
 python monitor/src/build.py
 ```
 
-The [firmware builder](firmware/build.py) compares independent builds and writes `firmware/build/ST210RC3.BIN`. Compare its hash with [the bundled image](firmware/bin/ST210RC3.sha256). For an assigned ID, use `python firmware/build.py --public --usb-id VVVV:PPPP` with actual hexadecimal values. The [monitor builder](monitor/src/build.py) bundles the assets, fonts and scripts into a single HTML file. Neither build writes to the meter.
+The [firmware builder](firmware/build.py) compares independent builds and writes `firmware/build/ST2V21.BIN`. Compare its hash with [the bundled image](firmware/bin/ST2V21.sha256). For an assigned ID, use `python firmware/build.py --public --usb-id VVVV:PPPP` with actual hexadecimal values. The [monitor builder](monitor/src/build.py) bundles the assets, fonts and scripts into a single HTML file. Neither build writes to the meter.
 
 [Report an issue](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/issues) with your firmware version, relevant settings and steps to reproduce. Keep personal information out of public reports.
 

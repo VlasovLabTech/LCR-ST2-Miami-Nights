@@ -149,7 +149,7 @@ const ST2 = (() => {
     }
   }
   const isCal = v=>v.getUint32(0,true)===0x064c4143;
-  const isMeter = d=>d.productName==='VlasovLab ST2' &&
+  const isMeter = d=>['LCR-ST2 Miami Nights','VlasovLab ST2'].includes(d.productName) &&
     d.collections?.some(c=>c.usagePage===0xff63 && c.usage===2);
   const isScope=v=>v.getUint32(0,true)===0x31504353;
   return {divUs,gains,profile,scopeKeys,isGuard,guardFields,crc32,isScope,decode,diagnostics,isFresh,Calibration,isCal,isMeter,view,keys,diagKeys,flags,frequencies,

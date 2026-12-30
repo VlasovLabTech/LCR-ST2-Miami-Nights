@@ -348,8 +348,6 @@ body:has(.chart.full){overflow:hidden}
 #cursorTip{color:var(--mute);font:13px "Segoe UI",sans-serif}
 #hideCursors{width:28px}
 #markHere{padding-inline:9px;color:var(--a)}
-#diagPurpose{max-width:none;color:var(--text);margin-bottom:4px}
-#diagInfo{margin-top:0;max-width:none}
 @media(max-width:1060px){#cursorTip{font-size:12px}#readCursors,#cursorValues,#referenceRead,#referenceValues{gap:4px 10px;font-size:13px}}
 @media(max-width:640px){#removeReference span,#markHere span{display:none}#cursorTip{width:100%}#markHere{padding-inline:6px}}
 .a{color:var(--a)}.b{color:var(--b)}
@@ -399,10 +397,10 @@ p{color:var(--mute);line-height:1.6;margin:8px 0 20px;max-width:82ch}
 .archiveItem strong{display:block;margin-bottom:4px}
 .archiveItem small{color:var(--mute);font-size:14px}
 .archiveItem .actions{gap:7px;flex-wrap:wrap}
-#system{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#system section{padding:22px 24px;border-right:1px solid var(--frame)}
-#system section:last-child{border:0}
-.cal{margin-top:20px;padding:22px 24px}
+.cal{margin-top:20px;padding:22px 24px;max-width:820px}
+.cal .line{flex-wrap:wrap;gap:8px}
+#calState{color:var(--a)}
+.calNotice{border-left:3px solid var(--warn);padding:8px 14px;color:var(--text);background:#ffcb4210}
 .cal .actions{flex-wrap:wrap}
 .cal p:last-of-type{margin-bottom:0}
 #calActions .actions{margin-top:20px}
@@ -448,7 +446,6 @@ dialog li{margin-bottom:5px}
  .display{min-height:54px;gap:6px}.plotTools{gap:8px}.seg button,.seg button:not(:disabled):hover{padding-inline:7px}
  #plotState .amount,#plotState .liveText,#plotState .dot{display:none}.channel span{font-size:13px}.legend{gap:11px}.tableTools{padding-inline:12px}.tableTools nav{gap:14px}
  .tableTools nav button{gap:5px}#save span{display:none}#save{padding:0 4px}
- #system{grid-template-columns:repeat(2,minmax(0,1fr))}#system section:last-child{border-top:1px solid var(--soft)}
 }
 @media(max-width:760px){
 
@@ -479,7 +476,6 @@ dialog li{margin-bottom:5px}
  .tableTools{gap:5px;padding-inline:8px}.tableTools nav{width:100%;gap:7px;overflow-x:auto}.tableTools nav i{display:none}
  .tableTools nav button{font-size:13px;gap:3px}.tableTools .actions{gap:4px}
  th:first-child,td:first-child{padding-left:14px}
- #system{display:block}#system section{border:0;border-bottom:1px solid var(--frame)}
  .sectionHead .actions button{padding:0 10px;font-size:13px}.archiveItem,.cal{padding:16px}.archiveItem .actions{width:100%}
  footer{gap:5px}#readCursors,#referenceRead{margin-inline:12px;font-size:13px;gap:7px}
 }
@@ -991,19 +987,6 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
 #scopeStyle svg{width:20px;height:16px}
 #scopeStyle[aria-pressed=false] svg:nth-child(2),#scopeStyle[aria-pressed=true] svg:first-child{display:none}
 #scopeLive[aria-pressed=true]{color:var(--green);border-color:currentColor}
-#scopeWindows{display:flex;--trace:#ffda67}
-#scopeWindows button{font:600 13px var(--mono);position:relative;padding:0;width:36px;background:transparent;color:var(--trace)}
-#scopeWindows button:after{content:"";position:absolute;inset:7px 5px;border:1px dashed;border-radius:2px}
-#scopeWindows button[aria-pressed=true]{background:color-mix(in srgb,var(--trace) 12%,var(--bg));border-color:var(--trace)}
-#scopeWindows button[aria-pressed=false]:not(:hover){color:var(--mute)}
-#scopeWindows button:hover{border-color:currentColor}
-#j1Tools:has(#j1Block:not([hidden])) b{display:none}
-#j1Block{max-width:145px}
-@media(max-width:780px),(max-height:615px){
- #scopeWindows button{width:30px;font-size:12px}
- #scopeWindows button:after{inset:5px 3px}
- #j1Block{max-width:122px}
-}
 @media(max-width:385px){
  #j1Tools{max-width:100%}
  #j1Tools select{flex:1}
@@ -1019,10 +1002,7 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
 #scopeRead{min-height:24px;font:600 clamp(14px,1.08vw,17px) var(--mono);color:var(--text);gap:6px clamp(14px,2vw,36px);
  justify-content:center;flex-wrap:wrap;line-height:1.35}
 #scopeRead span{white-space:nowrap}
-#scopeRead .readIndex{font-weight:400;color:var(--mute)}
 #scopeRead .readTime{padding-right:clamp(14px,2vw,36px);border-right:1px solid var(--frame)}
-#scopeRead .readIndex[data-channel=DAC]{padding-left:clamp(14px,2vw,36px);border-left:1px solid var(--frame)}
-#scopeRead .readIndex[data-channel=DAC]+span{margin-left:-.6em}
 #scopeChannels .converted .stat{gap:7px}
 #scopeChannels .converted strong{font-size:clamp(14px,1.25vw,18px)}
 #scopeChannels .converted .range{gap:5px}
@@ -1052,7 +1032,7 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
  #scopeDetails{font-size:12px}
  #scopeTitle i,#scopeClose span{display:none}
  #scopeClose{padding:0;width:36px;min-height:36px}
- #scopeChannels{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #scopeChannels{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #scopeChannels:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
  #scopeChannels:has(button:only-child){grid-template-columns:1fr}
  .scopeTools,#j1Tools{gap:5px}
@@ -1060,8 +1040,6 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
  .scopeTools button:not(.icon){padding-inline:7px}
  #scopeStyle{width:36px}
  #scopeStyle span{display:none}
- .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero){width:34px}
- .scopeTools:has(#j1Block:not([hidden])) :is(#scopeZero,#j1Zero) span{display:none}
  #scopeControl{font-size:12px}
 }
 @media(max-width:930px){
@@ -1088,7 +1066,6 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
  .scopeTools button:not(.icon){padding-inline:5px}
  #scopeRead{font-size:13px;gap:5px 10px}
  #scopeRead .readTime{padding-right:10px}
- #scopeRead .readIndex[data-channel=DAC]{padding-left:10px}
  .scopeHead{--banner:74px}
  #scopeTitle{font-size:17px}
  #scope:has(#scopeSave:not([hidden])) #scopeTitle{display:none}
@@ -1172,10 +1149,8 @@ body.compact #landscape,body.compact .signature,body.compact .maker{display:none
  #scope .scopeHead .actions,.scopeHead{gap:2px}
  #scopeRead{font-size:11px;gap:3px 6px}
  #scopeRead .readTime{padding-right:6px}
- #scopeRead .readIndex[data-channel=DAC]{padding-left:6px}
 }
 @media(max-height:400px) and (min-width:560px) and (max-width:960px){
- #scope:has(#j1Block:not([hidden])) .scopeHead{--banner:36px}
  #scopeChannels button{padding-block:3px;line-height:1.12}
  .scopeTools{row-gap:3px}
  #scope .scopeGrid{min-height:112px}
@@ -1332,7 +1307,7 @@ body:has(#guide[open]){overflow:hidden}
   <nav aria-label="Application">
    <button data-nav="monitor" aria-current="page" title="Monitor" aria-label="Monitor"><i data-icon="wave"></i><span>Monitor</span></button>
    <button data-nav="history" title="Sessions" aria-label="Sessions"><i data-icon="folder"></i><span>Sessions</span></button>
-   <button data-nav="diagnostics" title="Diagnostics" aria-label="Diagnostics"><i data-icon="chip"></i><span>Diagnostics</span></button>
+   <button data-nav="calibration" title="Calibration" aria-label="Calibration"><i data-icon="chip"></i><span>Calibration</span></button>
   </nav>
    <div class="tools">
    <div class="actions controls" id="controls">
@@ -1460,17 +1435,12 @@ body:has(#guide[open]){overflow:hidden}
   <p>This browser stores your sessions locally. Export important sessions to CSV before clearing browser data.</p>
   <div id="archive" class="panel"></div>
  </section>
- <section id="diagnostics" hidden>
-  <div class="sectionHead"><h2>Diagnostics</h2><div class="actions">
-   <button id="diagScope" class="scopeLink"><i data-icon="scope"></i>Oscilloscope</button>
-   <span id="diagSource"></span><button id="feature"><i data-icon="refresh"></i>Read via USB</button>
-  </div></div>
-  <p id="diagPurpose">Use this page to check USB packet loss, power and ADC clipping when readings look wrong.</p>
-  <p id="diagInfo"></p>
-  <div id="system" class="panel"></div>
+ <section id="calibration" hidden>
+  <div class="sectionHead"><h2>Calibration</h2></div>
   <section class="panel cal">
    <div class="line"><h3>Calibration tables</h3><span id="calState"></span></div>
    <p>Select CAL TX on the meter. After two matching passes you can download both tables and the comparison. Exit CAL TX on the meter to stop the transfer.</p>
+   <p class="calNotice">RESET keeps both FNIRSI tables and the built-in corrections, but clears USER calibration. CAL TX exports only FACTORY and WORKING.</p>
    <div id="calActions" hidden>
     <p id="calInfo"></p>
     <div class="actions">
@@ -1479,7 +1449,7 @@ body:has(#guide[open]){overflow:hidden}
    </div>
   </section>
  </section>
- <footer><span>VlasovLab <b>·</b>LCR-ST2 <b>·</b>Monitor RC1</span><span id="footerText"></span></footer>
+ <footer><span>VlasovLab <b>·</b>LCR-ST2 <b>·</b>Monitor 2.1</span><span id="footerText"></span></footer>
 </main>
 <div id="menu" role="menu" popover></div>
 <input type="file" id="file" accept=".csv,.hid,.st2ai" hidden>
@@ -1524,10 +1494,9 @@ body:has(#guide[open]){overflow:hidden}
    <select id="scopeTrigger" aria-label="Trigger" title="Trigger"></select>
    <button id="scopeApply" disabled>Apply</button>
   </div>
-  <select id="scopeBlock" aria-label="ADC block" hidden><option value="edge">First block</option><option value="last">Last block</option></select>
-  <select id="scopeTime" aria-label="Time axis"><option value="sync">Aligned windows</option><option value="real">Acquisition order</option></select>
+  <select id="scopeTime" aria-label="Time axis"><option value="sync">Overlay</option><option value="real">Acquisition order</option></select>
   <div class="scopeAmplitude">
-   <select id="scopeAxis" aria-label="Amplitude"><option value="raw">ADC codes</option><option value="physical">Volts and amps</option><option value="fit">Fit traces</option><option value="delta">Relative to zero</option></select>
+   <select id="scopeAxis" aria-label="Amplitude"><option value="raw">ADC codes</option><option value="physical" selected>Volts and amps</option><option value="fit">Fit traces</option><option value="delta">Relative to zero</option></select>
    <select id="scopeYScale" hidden aria-label="Scope Y scale" title="Local Y scale · four divisions above and below zero"></select>
   </div>
   <button id="scopeStyle" aria-pressed="false">
@@ -1540,12 +1509,8 @@ body:has(#guide[open]){overflow:hidden}
   <button id="scopeZero" title="Use this frame’s averages as zero for matching settings"><i data-icon="target"></i><span>Set zero</span></button>
   <button id="scopeResetZero" class="icon" title="Clear zero" aria-label="Clear zero" hidden><i data-icon="close"></i></button>
   <button id="scopeZoom" hidden><i data-icon="collapse"></i><span>Reset zoom</span></button>
-  <div id="scopeWindows" hidden>
-   <button data-outline="J1" aria-label="J1 trip window" aria-pressed="true">J1</button>
-  </div>
   <div id="j1Tools" hidden>
    <b>J1 ×1</b>
-   <select id="j1Block" aria-label="J1 block" hidden><option value="guard"></option><option value="edge"></option></select>
    <select id="j1Scale" aria-label="J1 vertical scale"></select>
    <button id="j1Zero"><i data-icon="target"></i><span>Zero J1</span></button>
    <button id="j1Clear" class="icon" title="Reset J1 zero" aria-label="Reset J1 zero" hidden><i data-icon="close"></i></button>
@@ -1614,6 +1579,20 @@ const scopeWindows = {
 };
 // English source strings are the keys. Never translate user data or wire fields.
 const russian=new Map([
+  ["Check the signal","Проверьте сигнал"],
+  ["RESET keeps both FNIRSI tables and the built-in corrections, but clears USER calibration. CAL TX exports only FACTORY and WORKING.", "RESET сохраняет обе таблицы FNIRSI и встроенные поправки, но удаляет пользовательскую калибровку USER. Через CAL TX можно выгрузить только FACTORY и WORKING."],
+  ["Waiting for CAL TX", "Ожидание CAL TX"],
+  ["Transfer complete", "Передача завершена"],
+  ["Active calibration matches ", "Совпадение активной калибровки "],
+  ["Overlay", "Наложение"],
+  ["Show individual samples", "Показать отдельные отсчёты"],
+  ["Use this J1 reading as zero", "Принять это показание J1 за ноль"],
+  ["Connect samples with lines", "Соединить отсчёты линиями"],
+  ["J1 signal", "Сигнал J1"],
+  ["The timebase and refresh rate are independent.", "Развёртка и частота обновления экрана задаются независимо."],
+  ["Use Scope for faster signals.", "Для быстрых сигналов выберите Scope на приборе."],
+  ["Voltage and current are estimates.", "Значения напряжения и тока приблизительные."],
+  ["The meter may sleep or power off during recording. Check its timer settings.", "Во время записи прибор может уснуть или выключиться. Проверьте настройки таймера."],
   ["Record frames","Запись кадров"],["Save frames","Сохранить кадры"],["Clipping","Перегрузка"],
   ["2 s","2 с"],["Volts","Вольты"],["samples","отсчётов"],["Timebase","Развёртка"],
   ["J1 gain","Усиление J1"],["Gain","Усиление"],["Trigger","Синхронизация"],
@@ -1623,23 +1602,12 @@ const russian=new Map([
   ["V/div","В/дел"],["Scope Y scale","Шкала Y осциллографа"],
   ["Local Y scale · four divisions above and below zero","Шкала на ПК · по четыре деления выше и ниже нуля"],
   ["Increase the Y step or select Auto. Stored samples are unchanged.","Увеличьте цену деления Y или выберите «Авто». Отсчёты сохранены полностью."],
-  ["Y outside scale","За шкалой Y"],["ADC OK","АЦП в норме"],["Locked","Синхр."],["No edge · free run","Нет фронта · свободный ход"],
+  ["Y outside scale","За шкалой Y"],["Locked","Синхр."],["No edge · free run","Нет фронта · свободный ход"],
   ["Drag cursors to compare samples","Перетаскивайте курсоры для сравнения отсчётов"],
   ["Device timestamps","Метки прибора"],["Waiting for the new window…","Ждём заполнения окна…"],
   ["Settings confirmed by the frame","Настройки подтверждены кадром"],
   ["Settings not confirmed. Check Scope and RUN.","Настройки не подтверждены. Проверьте режим Scope и RUN."],
-  ["Each frame contains 400 J1 samples. The timebase sets the hardware step. Repeat cadence is independent.","В кадре 400 отсчётов J1. Развёртка задаёт аппаратный шаг. Частота обновления экрана от него не зависит."],
-  ["This short window uses individual device timestamps. V FILTER OFF only changes the voltage monitor stream.","В коротком окне используются метки каждого отсчёта. V FILTER OFF относится к потоку монитора напряжения."],
   ["Warning at capture","Значок «!» при захвате"],
-  ["DC and p-p use the warning window.","DC и размах вычислены по окну предупреждения."],
-  ["J1 block","Блок J1"],
-  ["Start","Начало"],
-  ["Trip window","Окно отсечки"],
-  ["J1 trip window","Окно отсечки J1"],
-  ["Trip mean","Сред. окна"],
-  ["Earlier block","Ранний блок"],
-  ["Select the Ext Volt block","Выберите блок Ext Volt"],
-  ["Measure","Расчёт"],
   ["ADC clip","Перегрузка АЦП"],
   ["* Check voltage waveform","* Проверьте сигнал U"],
   ["Starting","Запуск"],["Stopped","Остановлено"],["step timeout","Время ожидания истекло"],
@@ -1651,10 +1619,6 @@ const russian=new Map([
   ["U THD","Искажения U"],["I THD","Искажения I"],["contact lost","Контакт потерян"],
   ["control lost or interrupted by key, OPEN or timeout","Управление прервано кнопкой, обрывом или тайм-аутом"],
   ["recording interrupted","Запись прервана"],["manual change or contact lost","Изменены настройки или потерян контакт"],
-  ["ADC block","Блок АЦП"],
-  ["First block","Начало окна"],
-  ["Last block","Конец окна"],
-  ["U and I in the last block feed the meter.","В расчёт идут U и I из последнего блока."],
   ["Auto","Авто"],
   ["ADC","АЦП"],
   ["Frame number","Номер кадра"],
@@ -1662,30 +1626,19 @@ const russian=new Map([
   ["J1 vertical scale","Масштаб J1 по вертикали"],
   ["mV/div","мВ/дел"],
   ["Back to monitor (Esc)","Вернуться к монитору (Esc)"],
-  ["Switch to lines and restore the DAC table","Включить линии и вернуть таблицу ЦАП"],
-  ["Show only ADC points and hide the DAC table","Показать отсчёты АЦП точками и скрыть таблицу ЦАП"],
-  ["Use the warning window mean as J1 zero","Принять среднее в окне предупреждения за ноль J1"],
-  ["ADC sample","Отсчёт АЦП"],
-  ["DAC table index","Индекс таблицы ЦАП"],
   ["Remove reference","Убрать эталон"],
   ["Edit reference","Изменить эталон"],
   ["Hide cursors (C)","Убрать курсоры (C)"],
   ["Drag A and B to compare two readings (C)","Сравнить два отсчёта курсорами A и B (C)"],
   ["Drag A or B · Δ = B − A","Перетащите A или B · Δ = B − A"],
-  ["Use this page to check USB packet loss, power and ADC clipping when readings look wrong.","Если показания вызывают сомнения, проверьте здесь потери пакетов USB, питание и перегрузку АЦП."],
   ["Demo · Short to open","Демо · От КЗ до обрыва"],
   ["Demo · Generator","Демо · Генератор"],
   ["Demo modes","Деморежимы"],
   ["Zero J1","Ноль J1"],
   ["Reset J1 zero","Сброс нуля J1"],
   ["Zero U/I","Ноль U/I"],
-  ["Use the last cycle of this block as J1 zero","Принять среднее последнего периода этого блока за ноль J1"],
-  ["nominal midpoint","условная середина"],
   ["Near ADC rail","У границы АЦП"],
   ["Outside scale","За шкалой"],
-  ["Last cycle","Последний период"],
-  ["DC and p-p use the last cycle. ADC statistics cover the full block.","DC и размах p-p за последний период. Статистика кодов АЦП за весь блок."],
-  ["LCR J1 ×1 ≈ 220/13 mV per code. SCP1 has no PA2 reading. DC and p-p use the last cycle of this block. Ext Volt is separate.","В LCR для J1 ×1 принято ≈ 220/13 мВ на код. В SCP1 нет отсчёта PA2. DC и размах p-p за последний период этого блока. Ext Volt работает отдельно."],
   ["Pause AI recording","Пауза записи AI"],
   ["Resume AI recording","Продолжить запись AI"],
   ["AI recording paused","Запись AI на паузе"],
@@ -1700,8 +1653,8 @@ const russian=new Map([
   ["AI recording","Идёт запись AI"],
   ["Waiting for USB","Ожидание USB"],
   ["USB live","USB подключён"],
-  ["USB responds · waiting for ST2B","USB отвечает · ждём ST2B"],
-  ["USB responds · ST2B timeout","USB отвечает · тайм-аут ST2B"],
+  ["USB responds · waiting for readings","USB отвечает · ждём измерения"],
+  ["USB responds · no readings","USB отвечает · нет измерений"],
   ["Reconnect USB","Переподключите USB"],
   ["CAL TX · measurements suspended","CAL TX · измерения приостановлены"],
   ["AI server unavailable. Reconnecting…","Нет связи с сервером AI. Переподключение…"],
@@ -1711,7 +1664,6 @@ const russian=new Map([
   ["AI recording complete","Запись AI завершена"],
   ["Display paused","Просмотр на паузе"],
   ["Shared session","Общий сеанс"],
-  ["Live diagnostics from the AI recorder.","Диагностика из общего потока AI Mode."],
   ["Recording continues while the display is paused. The label shows the current step.","Запись продолжается и на паузе. Метка показывает текущий этап."],
   ["AI stream interrupted. Last readings are frozen.","Поток AI Mode прерван. Показаны последние полученные данные."],
   ["Latest packet","Последний пакет"],
@@ -1732,7 +1684,6 @@ const russian=new Map([
   ["Application","Приложение"],
   ["Monitor","Монитор"],
   ["Sessions","Сеансы"],
-  ["Diagnostics","Диагностика"],
   ["Start recording (R)","Записать новый сеанс (R)"],
   ["Record","Запись"],
   ["Pause display (Space)","Приостановить просмотр (пробел)"],
@@ -1789,7 +1740,6 @@ const russian=new Map([
   ["Newer","Новее"],
   ["Older","Старее"],
   ["This browser stores your sessions locally. Export important sessions to CSV before clearing browser data.","Записи хранятся в этом браузере. Экспортируйте важные сеансы в CSV перед очисткой данных."],
-  ["Read via USB","Считать с USB"],
   ["Calibration tables","Таблицы калибровки"],
   ["Select CAL TX on the meter. After two matching passes you can download both tables and the comparison. Exit CAL TX on the meter to stop the transfer.","Выберите CAL TX на пинцете. После двух совпавших проходов можно скачать обе таблицы и сравнение. Для окончания передачи выйдите из CAL TX на приборе."],
   ["Backup .cal","Резервная .cal"],
@@ -1842,7 +1792,7 @@ const russian=new Map([
   ["Reverse voltage","Обратное напряжение"],
   ["Before smoothing","До сглаживания"],
   ["Duration","Длительность"],
-  ["Supply estimate from PA0","Оценка питания по PA0"],
+  ["Estimated supply voltage","Оценка напряжения питания"],
   ["Reached the limit of ","Достигнут предел "],
   [" packets per session."," пакетов в сеансе."],
   ["Timer reset","Перезапуск таймера"],
@@ -1945,7 +1895,7 @@ const russian=new Map([
   ["Connecting…","Подключение…"],
   ["Disconnect USB","Отключить USB"],
   ["Reconnect","Подключить снова"],
-  ["Reconnect VlasovLab ST2","Подключить VlasovLab ST2 снова"],
+  ["Reconnect LCR-ST2 Miami Nights","Подключить LCR-ST2 Miami Nights снова"],
   ["Demo","Демо"],
   ["Demo · saved","Демо · архив"],
   ["Archive","Архив"],
@@ -1956,7 +1906,7 @@ const russian=new Map([
   ["Ext.","Внеш."],
   ["Charging battery","Идёт зарядка"],
   ["External power, charge complete","Внешнее питание, зарядка завершена"],
-  ["Battery estimate from PA0","Батарея · оценка по PA0"],
+  ["Estimated battery voltage","Оценка напряжения батареи"],
   ["Saving…","Сохранение…"],
   ["Stop ","Стоп "],
   ["Stop and save recording (R)","Остановить и сохранить запись (R)"],
@@ -1988,53 +1938,20 @@ const russian=new Map([
   ["No matching packets.","Нет подходящих пакетов."],
   [" of "," из "],
   ["Session data","Данные сеанса"],
-  ["Read the ADC window and three motion axes once. Diagnostics update automatically during recording.","Один запрос считывает окно АЦП и три оси. Во время записи диагностика обновляется автоматически."],
-  ["Showing data from the selected packet. Connect the meter for live data.","Показаны данные выбранного пакета. Для получения новых данных подключите прибор."],
   ["Yes","Да"],
   ["No","Нет"],
-  ["USB and power","USB и питание"],
-  ["Packet","Пакет"],
-  ["Device time","Время прибора"],
-  ["Session packets","Пакетов в сеансе"],
-  ["Receive errors","Ошибки приёма"],
-  ["Supply · PA0 ×2","Питание · PA0 ×2"],
-  ["External power","Внешнее питание"],
-  ["Charging","Зарядка"],
   ["Sleep","Сон"],
-  ["Display off","Экран погашен"],
-  ["Measurement","Измерение"],
-  ["Page","Страница"],
-  ["Selected / detected","Выбрано / найдено"],
-  ["Count","Счётчик"],
-  ["Meter minimum","Мин. прибора"],
-  ["Meter maximum","Макс. прибора"],
-  ["Tips on right","Щупы справа"],
-  ["Flags","Флаги"],
   ["Cursor","Курсор"],
-  ["Time since event","После события"],
-  ["Signal path and motion","Тракт и движение"],
-  ["ADC window","Окно АЦП"],
-  ["Window mode","Режим окна"],
-  ["Reference","Опора"],
-  ["U / I gain","Усиление U / I"],
-  ["U codes","Коды U"],
-  ["I codes","Коды I"],
-  ["Missed","Пропуски"],
-  ["Retries","Повторы"],
-  ["LCD errors","Ошибки LCD"],
-  ["Sensor","Датчик"],
-  [" / 76 · Errors "," / 76 · Ошибок "],
   ["neither table","ни с одной"],
   ["the backup table","с резервной"],
   ["the working table","с рабочей"],
   ["both tables","с обеими"],
-  ["RAM matches ","Совпадение RAM "],
   [". Entries that differ — ",". Различий между таблицами — "],
   [" of 242."," из 242."],
 
   // Session and device actions
-  ["Both tables received. Download them in Diagnostics and exit CAL TX on the meter.","Обе таблицы получены. Скачайте их в «Диагностике» и завершите CAL TX на приборе."],
-  ["Receiving CAL TX. See Diagnostics for progress.","Идёт передача CAL TX. Ход приёма в «Диагностике»."],
+  ["Both tables received. Download them in Calibration and exit CAL TX on the meter.","Обе таблицы получены. Скачайте их в разделе «Калибровка» и завершите CAL TX на приборе."],
+  ["Receiving CAL TX. See Calibration for progress.","Идёт передача CAL TX. Ход приёма в разделе «Калибровка»."],
   ["No packets for over 4 seconds. Showing the last reading. Check USB and the measurement mode.","Нет пакетов более 4 с. Показан последний снимок. Проверьте USB и режим пинцета."],
   ["Waiting for device","Ожидание прибора"],
   ["Session limit reached at 120,000 packets. Save or export this session, then start a new one.","В сеансе 120 000 пакетов. Сохраните или экспортируйте его, затем начните новый."],
@@ -2082,13 +1999,11 @@ const russian=new Map([
   ["USB access is restricted at this address. Open the file directly in Chrome or Edge, or use HTTPS or localhost.","Браузер ограничил USB для этого адреса. Откройте файл напрямую в Chrome или Edge, либо через HTTPS или localhost."],
   ["This browser does not support WebHID. On Windows, run ST2-Monitor.cmd or open the HTML file in Google Chrome or Microsoft Edge. Firefox does not support WebHID.","В этом браузере нет WebHID. В Windows запустите ST2-Monitor.cmd или откройте HTML через Google Chrome или Microsoft Edge. Firefox не поддерживает WebHID."],
   ["You can still use the demo and view CSV, HID and AI Mode (.st2ai) recordings.","Деморежим и просмотр CSV, HID и записей AI Mode (.st2ai) доступны без USB."],
-  ["Select one VlasovLab ST2 with compatible firmware.","Выберите один VlasovLab ST2 с совместимой прошивкой."],
+  ["Select one LCR-ST2 Miami Nights with compatible firmware.","Выберите один LCR-ST2 Miami Nights с совместимой прошивкой."],
   ["USB connected. Select a mode on the meter.","USB подключён. Выберите режим на пинцете."],
-  ["Could not open VlasovLab ST2. ","Не удалось открыть VlasovLab ST2. "],
-  ["Both tables received. Open Diagnostics.","Обе таблицы получены. Откройте «Диагностику»."],
+  ["Could not open LCR-ST2 Miami Nights. ","Не удалось открыть LCR-ST2 Miami Nights. "],
+  ["Both tables received. Open Calibration.","Обе таблицы получены. Откройте раздел «Калибровка»."],
   ["Corrupt or incompatible packet. ","Повреждённый или несовместимый пакет. "],
-  ["Short ST2BLOG reply. Recording is acknowledged, but signal path diagnostics are unavailable.","Короткий ответ ST2BLOG. Подтверждение записи доступно, диагностика тракта отсутствует."],
-  ["No ST2BLOG reply. The meter may sleep or power off on its timer. Readings arrive separately.","Нет ответа ST2BLOG. Прибор может перейти в сон или выключиться по таймеру. Показания принимаются отдельно."],
   ["Offset;V;Hz;Field;Unit;Backup;Working;Working minus backup;Bit mismatch","Смещение;В;Гц;Поле;Ед.;Резервная;Рабочая;Рабочая минус резервная;Различие битов"],
   ["1 Ω","1 Ом"],
   ["10 Ω","10 Ом"],
@@ -2148,15 +2063,12 @@ const russian=new Map([
   ["Previous frame","Предыдущий кадр"],
   ["Next frame","Следующий кадр"],
   ["Time axis","Ось времени"],
-  ["Aligned windows","Совместить окна"],
   ["Acquisition order","В порядке захвата"],
   ["Amplitude","Амплитуда"],
   ["Codes","Коды"],
   ["Volts and amps","Вольты и амперы"],
   ["Lines","Линии"],
   ["Points","Точки"],
-  ["Points show ADC samples only. The DAC table is hidden.","Точки показывают отсчёты АЦП. Таблица ЦАП скрыта."],
-  ["U and I are estimates at 3.3 V using each gain and Rref. Sign follows ADC polarity.","U и I рассчитаны для 3,3 В с учётом усилений и Rref. Знак соответствует полярности АЦП."],
   ["ADC codes","Коды АЦП"],
   ["Fit traces","По размаху"],
   ["Relative to zero","Относительно нуля"],
@@ -2176,25 +2088,16 @@ const russian=new Map([
   ["Offline · Connect USB on the monitor for live captures, or open a CSV or SCP1 journal.","Автономно · Подключите USB на вкладке «Монитор» для захвата или откройте CSV либо журнал SCP1."],
   ["Simulated · 10 Hz","Модель · 10 Гц"],
   ["Current","Ток"],
-  ["Drive table","Таблица ЦАП"],
   ["Sine","Синус"],
   ["Pulse","Импульс"],
   ["Wide pulse","Широкий импульс"],
   ["Probe","Проба"],
-  ["32 ADC results · 256× oversampling · PA2 reference","32 отсчёта АЦП · Передискретизация 256× · Опора PA2"],
   ["samples per channel","отсчётов на канал"],
   ["sample","отсчёт"],
   ["points","точек"],
   ["µs","мкс"],
   ["Show or hide trace","Показать или скрыть канал"],
   ["At rail","Предел"],
-  ["PA1 hardware results, 16 counts per ADC step. ΔV uses the measured PA2 reference before calibration. Times are in milliseconds.","Аппаратные результаты PA1, 16 единиц на шаг АЦП. Для ΔV используется измеренная опора PA2 до калибровки. Время в миллисекундах."],
-  ["U and I are sequential ADC windows.","АЦП снимает каналы по очереди."],
-  ["J1 is inactive in this mode.","В этом режиме канал J1 выключен."],
-  ["Δ compares each ADC mean to the saved zero.","Δ показывает разницу между средним кодом каждого канала АЦП и сохранённым нулём."],
-  ["Δ is the mean minus code 2048. Use a known zero to check offset at the tips.","Δ — средний код минус 2048. Для оценки смещения на щупах задайте ноль по известной опоре."],
-  ["DAC shows the programmed table from index 0. Its phase is illustrative.","DAC — заданная таблица ЦАП с индекса 0. Фаза показана условно."],
-  ["This recording has no DAC table.","В этой записи нет таблицы ЦАП."],
   ["Each trace has its own vertical scale.","У каждого канала свой масштаб по вертикали."],
   ["Cannot open this file. Select an SCP1 journal, scope CSV or 1 kHz U/I/J1 diode CSV up to 128 MB.","Не удалось открыть файл. Выберите журнал SCP1, CSV осциллографа или диодного теста U/I/J1 на 1 кГц до 128 МБ."]
 ]);
@@ -2371,7 +2274,7 @@ const ST2 = (() => {
     }
   }
   const isCal = v=>v.getUint32(0,true)===0x064c4143;
-  const isMeter = d=>d.productName==='VlasovLab ST2' &&
+  const isMeter = d=>['LCR-ST2 Miami Nights','VlasovLab ST2'].includes(d.productName) &&
     d.collections?.some(c=>c.usagePage===0xff63 && c.usage===2);
   const isScope=v=>v.getUint32(0,true)===0x31504353;
   return {divUs,gains,profile,scopeKeys,isGuard,guardFields,crc32,isScope,decode,diagnostics,isFresh,Calibration,isCal,isMeter,view,keys,diagKeys,flags,frequencies,
@@ -2423,7 +2326,7 @@ const chNames = {R_ohm:['R','ohm','Resistance, real part'],X_ohm:['X','ohm','Rea
   Z_ohm:['|Z|','ohm','Impedance magnitude'],Q:['Q','','Quality factor'],D:['D','','Dissipation factor'],
   angle:['φ','deg','Phase from X and R'],IF_A:['IF','A','Forward current'],IR_A:['IR','A','Reverse current'],
   VR_V:['VR','V','Reverse voltage'],raw_V:['V raw','V','Before smoothing'],event_ms:['Δt','ms','Duration'],
-  battery_mV:['PA0','mV','Supply estimate from PA0']};
+  battery_mV:['Vbat','mV','Estimated supply voltage']};
 function channel(key,r) {
   const [name,unit,label] = key==='value' ?
     [({D:'Vf',V:'U'})[currentMode(r)]||currentMode(r),modeUnit(r),labelOf(r)] : chNames[key];
@@ -3322,7 +3225,7 @@ function drawControls(s,r) {
   $('connect').classList.toggle('connected',live&&!shared);
   const usbLabel=scopeDemo?tr('Demo modes'):shared?tr('Session markers'):state.opening?tr('Connecting…'):live?tr('Disconnect USB'):knownDevice?tr('Reconnect'):tr('Connect USB');
   html('connect',icon(scopeDemo?'down':shared?'mark':'usb')+'<span>'+usbLabel+'</span>');
-  $('connect').title=knownDevice&&!live?tr('Reconnect VlasovLab ST2'):usbLabel;
+  $('connect').title=knownDevice&&!live?tr('Reconnect LCR-ST2 Miami Nights'):usbLabel;
   $('connect').setAttribute('aria-label',$('connect').title);
   const source=demo?tr('Demo'):shared?'AI Mode':live?'USB':file?s.origin==='demo'?tr('Demo · saved'):s.origin==='ai'?'AI Mode':tr('Archive'):tr('Offline');
   html('source','<span class="chip '+(live&&!state.stale?'live':demo?'':'file')+'">'+dot+source+'</span><span class="title">'+esc(s.title)+'</span>'+icon('down'));
@@ -3335,8 +3238,8 @@ function drawControls(s,r) {
   const rail=r?.battery_mV?(r.battery_mV/1000).toFixed(2).replace('.',decimal())+tr(' V'):'—';
   $('power').lastElementChild.textContent=r?.external?(r.charging?tr('CHG'):tr('Ext.')):rail;
   $('power').title=r?.external?
-    (r.charging?tr('Charging battery'):tr('External power, charge complete'))+' · PA0 ×2 ≈ '+rail:
-    tr('Battery estimate from PA0');
+    (r.charging?tr('Charging battery'):tr('External power, charge complete'))+' · ≈ '+rail:
+    tr('Estimated battery voltage');
   $('record').disabled=!recording && ((!demo&&!live) || !s.last || state.inCal || state.stale);
   $('record').classList.toggle('active',recording);
   const rec=state.rec;
@@ -3357,7 +3260,7 @@ function drawControls(s,r) {
     show('speed',file||state.type==='closed');
   }
   for(const k of ['pause','mark','export','save']) $(k).disabled=!r;
-  txt('footerText',s.origin==='demo'?tr('Simulated data'):shared?'AI Mode':live?'USB HID · ST2B':file?tr('Recording playback'):tr('Device disconnected'));
+  txt('footerText',s.origin==='demo'?tr('Simulated data'):shared?'AI Mode':live?'USB':file?tr('Recording playback'):tr('Device disconnected'));
 }
 
 function sweepAt(s,r) {
@@ -3438,46 +3341,16 @@ function drawJournal(s,r) {
   txt('range',(start+1)+'–'+end+tr(' of ')+total);
   $('newer').disabled=!start;$('older').disabled=end===total;$('firstPage').disabled=!start;
 }
-function drawDiagnostics(s,r) {
-  const shared=state.type==='shared',live=state.type==='usb',demo=s.origin==='demo';
-  const d=live && state.diag?.diag_ms!=null && state.focus==null?state.diag:r||{};
-  $('feature').disabled=!live || !!state.rec || state.pending || Date.now()-state.lastFeature<3200;
-  txt('diagSource',demo?tr('Simulated data'):shared?'AI Mode':live?'VlasovLab ST2 · USB HID':tr('Session data'));
-  txt('diagInfo',shared?tr('Live diagnostics from the AI recorder.'):state.featureMessage?.() || (live?tr('Read the ADC window and three motion axes once. Diagnostics update automatically during recording.'):tr('Showing data from the selected packet. Connect the meter for live data.')));
-  const opt=x=>x==null?'—':x?tr('Yes'):tr('No');
-  const adc=(k)=>d[k+'_min']==null?'—':d[k+'_min']+' … '+d[k+'_max']+(d['clip_'+k]?' · '+tr('ADC clip'):'');
-  const groups=[
-    [tr('USB and power'),[
-      [tr('Packet'),r?.seq],[tr('Device time'),r?clock(r.ms,3,true):'—'],[tr('Session packets'),s.rows.length],
-      [tr('Receive errors'),live?state.errors:'—'],[tr('Supply · PA0 ×2'),r?.battery_mV?quantity(r.battery_mV/1000,'V'):'—'],
-      [tr('External power'),opt(r?.external)],[tr('Charging'),opt(r?.charging)],[tr('USB host'),opt(r?.usb_host)],[tr('Sleep'),opt(r?.sleep)],[tr('Display off'),opt(r?.screen_off)]
-    ]],
-    [tr('Measurement'),[
-      [tr('Page'),r?.page],[tr('Selected / detected'),r?r.mode+' / '+r.detected:'—'],[tr('Status'),r?statusOf(r):'—'],[tr('Count'),r?.count],
-      ...(r?.guard_mV?[[tr('External voltage'),number(r.guard_c,5)+' '+tr('mV')],[tr('Threshold'),r.guard_mV+' '+tr('mV')],['PA2',number(r.guard_ref,6)]]:[]),
-      [r?.page==='CONTACT'?tr('Baseline'):tr('Meter minimum'),shortNum(r?.minimum,r?.unit)],[tr('Meter maximum'),shortNum(r?.maximum,r?.unit)],
-      ['ZERO',opt(r?.zero)],[tr('Tips on right'),opt(r?.tips_right)],[tr('Reverse'),r?.reverse],[tr('Flags'),r?.flags?.replaceAll('|',' · ')],
-      ...(r?.page==='TREND'?[[tr('Cursor'),quantity(r.cursor_ms,'ms')],[tr('Time since event'),quantity(r.trigger_age_ms,'ms')]]:[])
-    ]],
-    [tr('Signal path and motion'),[
-      [tr('Diagnostics'),finite(d.diag_ms)?clock(d.diag_ms,3,true):'—'],[tr('ADC window'),finite(d.adc_ms)?clock(d.adc_ms,3,true):'—'],
-      [tr('Window mode'),d.adc_mode?[d.adc_mode,shortNum(d.adc_Hz,'Hz'),shortNum(d.adc_level_V,'V')].join(' · '):'—'],
-      [tr('Reference'),shortNum(d.range_ohm,'ohm')],[tr('U / I gain'),d.gain_U!=null?'×'+d.gain_U+' / ×'+d.gain_I:'—'],
-      [tr('U codes'),adc('U')],[tr('I codes'),adc('I')],[tr('Missed'),d.missed],[tr('Retries'),d.range_retries],
-      [tr('LCD errors'),d.lcd_errors===31?'31+':d.lcd_errors],
-      [tr('Sensor'),d.accel_addr],['X / Y / Z',d.accel_valid?[d.accel_x,d.accel_y,d.accel_z].join(' / '):'—']
-    ]]
-  ];
-  html('system',groups.map(([label,fields])=>'<section><h3>'+label+'</h3><dl>'+pairs(fields)+'</dl></section>').join(''));
+function drawCalibration() {
   const rx=state.rx;
-  txt('calState',rx.done?'CRC-32 · 2/2':rx.progress+tr(' / 76 · Errors ')+rx.errors);
+  txt('calState',rx.done?tr('Transfer complete'):rx.progress?Math.floor(rx.progress*100/76)+'%':tr('Waiting for CAL TX'));
   show('calActions',!!rx.done);
   if(rx.done) {
     const {matches,tables}=rx.done;
     const match=[tr('neither table'),tr('the backup table'),tr('the working table'),tr('both tables')][+matches[0]+2*matches[1]];
     let diff=0;
     for(let i=0;i<968;i+=4) if(tables[0].subarray(i,i+4).some((b,j)=>b!==tables[1][i+j])) diff++;
-    txt('calInfo',tr('RAM matches ')+match+tr('. Entries that differ — ')+diff+tr(' of 242.'));
+    txt('calInfo',tr('Active calibration matches ')+match+tr('. Entries that differ — ')+diff+tr(' of 242.'));
   }
 }
 /* Keep the same glyph masks, colour bands and four-row shadow as mn_raster.h.
@@ -3991,9 +3864,9 @@ function singleScopeTools(onSetup,redraw,visibleRange){
   }
   function summary(frame,stats,units){
     const t5=frame.wave===5;
-    const range=frame.flags&1?tr('Clipping')+' · CLIP':t5?tr('ADC OK'):'';
+    const range=frame.flags&1?tr('Clipping')+' · ADC CLIP':'';
     const frequency=ScopeData.signalHz(f,stats.min,stats.max);
-    const status=t5?[triggerLabel(frame.trigger),frame.trigger?(frame.flags&2?tr('Locked')+' #100':tr('No edge · free run')):'',range].filter(Boolean).join(' · '):
+    const status=t5?[triggerLabel(frame.trigger),frame.trigger?(frame.flags&2?tr('Locked'):tr('No edge · free run')):'',range].filter(Boolean).join(' · '):
       [tr('Short window'),frame.rawVoltage?'V FILTER OFF':''].filter(Boolean).join(' · ');
     const step=t5?frame.step/144:0;
     const timing=t5?divLabel(frame.div)+' · Fs '+quantity(frame.hz/frame.step,'Hz',6)+' · Δt '+formatTime(step):
@@ -4055,9 +3928,9 @@ function singleScopeTools(onSetup,redraw,visibleRange){
 }
 const scope=(()=>{
   const panel=$('scope'),canvas=$('scopePlot'),frames=$('scopeFrames'),time=$('scopeTime'),axis=$('scopeAxis');
-  const {keys}=ScopeData;
-  const colors={U:'#58ebff',I:'#ff6eab',J1:'#ffda67',DAC:'#8ee8ac'};
-  const names={U:'Voltage',I:'Current',J1:'J1',DAC:'Drive table'};
+  const keys=['U','I','J1'];
+  const colors={U:'#58ebff',I:'#ff6eab',J1:'#ffda67'};
+  const names={U:'Voltage',I:'Current',J1:'J1'};
   const history=[],hidden=new Set();
   const sharedScope=()=>document.body.dataset.aiScope && state.type==='shared';
   let aiLast=0, aiPoll=0,connection=0;
@@ -4066,26 +3939,15 @@ const scope=(()=>{
   const fmt=(n,d=2)=>n.toFixed(d).replace('.',decimal()).replace(/^-/,'−');
   const signed=(n,d=2)=>(n>0?'+':'')+fmt(n,d);
   const scale=$('j1Scale'),divisions=[5,10,20,50,100,200,250,500,1000,2000,5000,10000,20000];
-  const block=$('scopeBlock'),j1Block=$('j1Block');
-  const tripButton=$('scopeWindows').querySelector('button'),tripKey='st2.scope.window.J1';
-  let tripVisible=true,tripRange;
-  try{tripVisible=localStorage.getItem(tripKey)!=='off';}catch{}
-  tripButton.onclick=()=>{
-    if(!tripRange)return;
-    tripVisible=!tripVisible;
-    try{localStorage.setItem(tripKey,tripVisible?'on':'off');}catch{}
-    windowControls();draw();
-  };
   let cycle,j1Ref,scaleLang;
   let pointsOnly=false;
-  const eligible=k=>!pointsOnly || k!=='DAC';
-  const visible=k=>eligible(k) && !hidden.has(k);
+  const visible=k=>!hidden.has(k);
   const alone=()=>cycle && visible('J1') && !available().some(k=>k!=='J1' && visible(k));
   function styleLabel(){
     const b=$('scopeStyle');
     b.setAttribute('aria-pressed',String(pointsOnly));
     b.querySelector('span').textContent=tr(pointsOnly?'Points':'Lines');
-    b.title=tr(pointsOnly?'Switch to lines and restore the DAC table':'Show only ADC points and hide the DAC table');
+    b.title=tr(pointsOnly?'Connect samples with lines':'Show individual samples');
     b.setAttribute('aria-label',b.title);
   }
   function traceStyle(points){
@@ -4140,23 +4002,6 @@ const scope=(()=>{
   const sourceId=()=>selected.journalId??(selected.source==='usb'?'usb'+selected.connection:selected.source);
   const reference=()=>j1Ref?.source===sourceId()?j1Ref:null;
   const midpoint=()=>reference()?.code??frame.pa2??2048;
-  const quietJ1=()=>frame.guardSelected;
-  const rangeLabel=([begin,end])=>begin+'–'+(end-1);
-  const blockLabel=f=>f.j1Index+'/'+f.blocks;
-  const guardMv=mean=>signed(ScopeData.j1mv(mean-frame.pa2),1)+' '+tr('mV');
-  function windowInfo(){
-    const w=frame.guardWindows;
-    return 'J1 '+blockLabel(frame)+' · PA2 · DC '+rangeLabel(w.warning)+' · '+guardMv(cycle.mean)+
-      ' / '+tr('Trip window')+' '+rangeLabel(w.trip)+' · '+guardMv(cycle.tripMean)+
-      ' / PRE '+rangeLabel(w.pre)+' · '+guardMv(cycle.preMean);
-  }
-  function windowControls(){
-    $('scopeWindows').hidden=!tripRange;
-    if(!tripRange)return;
-    tripButton.title=windowInfo();
-    tripButton.setAttribute('aria-label',tr('J1 trip window')+' '+rangeLabel(tripRange));
-    tripButton.setAttribute('aria-pressed',String(tripVisible));
-  }
   const mv=code=>ScopeData.j1mv(code-midpoint());
   function j1Axis(){
     const peak=Math.max(Math.abs(mv(stats.J1.min)),Math.abs(mv(stats.J1.max)));
@@ -4176,12 +4021,11 @@ const scope=(()=>{
     }
     const {step,overflow}=j1Axis(),ref=reference();
     scale.options[0].textContent=tr('Auto')+' · '+(scale.value==='auto'?step+' ':'')+unit;
-    $('j1Zero').title=tr(quietJ1()?'Use the warning window mean as J1 zero':'Use the last cycle of this block as J1 zero');
+    $('j1Zero').title=tr('Use this J1 reading as zero');
     $('j1Zero').setAttribute('aria-label',$('j1Zero').title);
     $('j1Zero').disabled=cycle.clipped;
     $('j1Clear').hidden=!ref;
-    const source='J1 · 0 '+tr('mV')+' ≈ '+tr('ADC')+' '+(ref?fmt(ref.code,3)+' · '+tr('Frame')+' #'+ref.id+
-      (ref.block?' · '+tr(ref.block):''):frame.j1Block?fmt(frame.pa2,4)+' · PA2':'2048 · '+tr('nominal midpoint'));
+    const source=ref?tr('Zero')+' · '+tr('Frame')+' #'+ref.id:tr('Show or hide trace');
     const warning=[cycle.clipped?tr('Near ADC rail'):'',overflow && visible('J1')?tr('Outside scale'):''].filter(Boolean).join(' · ');
     return {source,warning};
   }
@@ -4214,7 +4058,7 @@ const scope=(()=>{
     savedFrames.push(JSON.stringify({count:savedFrames.length+1,seq:f.seq,ms:f.ms,raw:item.raw})+'\n');
     if(savedFrames.length>=10000)collecting=false;
   }
-  let previousAxis='raw',singleAxis='physical',requested=null,setupToken='',setupTimeout;
+  let previousAxis='physical',singleAxis='physical',requested=null,setupToken='',setupTimeout;
   const tools=singleScopeTools(applyProfile,draw,()=>plot);
   function confirmSetup(ok,reason){
     requested=null;setupToken='';clearTimeout(setupTimeout);
@@ -4250,7 +4094,7 @@ const scope=(()=>{
   function baseline(k){
     if(dc())return frame.refSum/20;
     if(frame.wave===5)return frame.pa2;
-    return zero?.config===config(frame) && k!=='DAC'?zero.means[k]:2048;
+    return zero?.config===config(frame)?zero.means[k]:2048;
   }
   let lastMessage='',lastControl;
   function status(msg,busy=false){
@@ -4315,21 +4159,15 @@ const scope=(()=>{
     const final=['done','stopped'].includes(c.state);
     const names={starting:'Starting',setting:'Switching',waiting:'Waiting for contact',settling:'Settling',
       collecting:'Hold steady',monitoring:'Monitoring',releasing:'Returning control',done:'Release the tips',stopped:'Stopped'};
-    const pct=v=>v==null?'—':fmt(v)+'%';
     const parts=[tr(names[c.state]),c.label,c.step+'/'+c.total];
     if(c.state==='stopped')parts.push(tr(c.reason));
     if(c.state==='collecting')parts.push(c.collected+'/'+c.target);
-    if(q&&!final){
-      parts.push('U ×'+c.actual.gu+'   I ×'+c.actual.gi,'I H2 '+pct(q.I.h2),'H3 '+pct(q.I.h3),
-                 'THD₂₋₅ I '+pct(q.I.thd),'U '+pct(q.U.thd),...q.warnings.map(x=>tr(x)));
-    }
+    if(q?.warnings.length&&!final)parts.push(tr('Check the signal'));
     if(c.results.length){
       const bad=c.results.filter(x=>x.rejected).length;
       if(bad)parts.push(tr('Excluded')+' '+bad);
-      if(final)parts.push(...c.results.map(x=>
-        x.hz/1000+'k '+fmt(x.level,1)+'V '+x.method.toUpperCase()+' I×'+(x.gi||1)+' '+
-        (x.rejected?(x.quality?.I?.thd!=null&&x.rejected==='I THD'?'THD '+pct(x.quality.I.thd):tr(x.rejected)):
-        fmt(x.median_nH,1)+' '+tr('nH')+(x.warnings.length?' *':''))));
+      if(final)parts.push(...c.results.filter(x=>!x.rejected).map(x=>
+        x.hz/1000+' kHz '+fmt(x.level,1)+' V '+fmt(x.median_nH,1)+' '+tr('nH')+(x.warnings.length?' *':'')));
       if(final&&c.results.some(x=>x.warnings?.length))parts.push(tr('* Check voltage waveform'));
     }
     el.classList.toggle('warn',c.state==='stopped'||!!(!final&&q?.warnings.length));
@@ -4477,23 +4315,10 @@ const scope=(()=>{
   function select(item){
     if(!repeating||item.source!=='ai')showControl(null);
     panel.classList.remove('waitingFrame');
-    const raw=item.data,split=raw.tail && raw.j1Block;
-    block.hidden=!raw.tail;
-    block.options[0].textContent=split?'U/I · 1/'+raw.blocks:tr('First block');
-    block.options[1].textContent=split?'U/I · '+tr('Measure')+' '+raw.blocks+'/'+raw.blocks:tr('Last block');
-    j1Block.hidden=!split;
-    // Keep an explicit start view while stepping the same file or live source.
-    if(selected?.source!==item.source || selected?.connection!==item.connection ||
-       (frame?.refSum>>>24)!==(raw.refSum>>>24) || (item.source==='file' && selected!==item))j1Block.value='guard';
-    if(split){
-      const first=raw.guardWindows.firstBlock||1;
-      j1Block.options[0].textContent='J1 · Guard '+raw.j1Block+'/'+raw.blocks;
-      j1Block.options[1].textContent='J1 · '+tr(first===1?'Start':'Earlier block')+' '+first+'/'+raw.blocks;
-      j1Block.title=tr('J1 block')+' · Ext Volt '+raw.j1Block+'/'+raw.blocks;
-    }
-    const next=ScopeData.view(raw,block.value==='last',j1Block.value==='edge');
-    const same=frame && config(frame)===config(next) && frame.DAC.length===next.DAC.length &&
-      frame.guardSelected===next.guardSelected && frame.j1Block===next.j1Block;
+    // Measure U/I on the settled pair and J1 on the block selected by the firmware.
+    // The full capture stays intact in selected.data for replay and CSV.
+    const next=ScopeData.view(item.data,true,false);
+    const same=frame && config(frame)===config(next) && frame.j1Block===next.j1Block;
     const wasSingle=frame && single();
     selected=item;frame=next;cycle=ScopeData.j1Cycle(frame);
     if(single() && !wasSingle){previousAxis=axis.value;axis.value=singleAxis;}
@@ -4504,8 +4329,6 @@ const scope=(()=>{
     const currentUSB=item.source==='usb' && selected===history[0] && item.connection===connection;
     tools.setFrame(frame,item.source==='usb' && !currentUSB?'history':item.source,same);
     sequenceLabel();
-    tripRange=ScopeData.windows(frame).J1?.range;
-    windowControls();
     scopeDemo?.refresh(item);
     if(!same)zoom=mouse=drag=null;
     if(!available().some(visible))hidden.delete(available()[0]);
@@ -4531,14 +4354,12 @@ const scope=(()=>{
     const f=frame,rate=f.hz/f.step;
     const signal=dc()?'V · DC':f.wave===5?'Scope · J1':ST2.modes[f.mode]+' · '+quantity(ST2.frequencies[f.fi],'Hz')+' · '+
       tr(['Sine','Pulse','Wide pulse','Probe'][f.wave]);
-    const order=f.lab?' · '+(f.J1.length?'J1 → U → I':'U → I')+' · N='+f.interval:'';
-    html('scopeSignal',esc(signal)+'<span>'+esc(order)+'</span>'+
-      (f.guardWarn?' <strong id="scopeGuard" title="'+esc(tr('Warning at capture'))+'">! DC</strong>':''));
-    const specs=f.wave===5?'400 '+tr('samples')+' · PA2 '+fmt(f.pa2,4)+' · Q15 '+f.amp:dc()?tr('32 ADC results · 256× oversampling · PA2 reference')+' '+fmt(baseline('J1')):
-      [f.wave?f.amp?'DAC ±'+f.amp:tr('Pulse'):quantity(ST2.levels[f.level],'V'),quantity(f.ref,'ohm'),
-       f.U.length+' '+tr('samples per channel'),number(rate/1e6>=1?rate/1e6:rate/1e3,5)+' '+tr(rate>=1e6?'MS/s':'kS/s')].join(' · ');
+    html('scopeSignal',esc(signal)+(f.guardWarn?' <strong id="scopeGuard" title="'+esc(tr('Warning at capture'))+'">! '+esc(tr('External voltage'))+'</strong>':''));
+    const specs=[!f.wave?quantity(ST2.levels[f.level],'V'):'',
+      (single()?f.J1.length:f.U.length)+' '+tr(single()?'samples':'samples per channel'),
+      dc()?'':rate<1000?quantity(rate,'Hz',6):number(rate>=1e6?rate/1e6:rate/1e3,5)+' '+tr(rate>=1e6?'MS/s':'kS/s')].filter(Boolean).join(' · ');
     txt('scopeDetails',specs);
-    panel.dataset.info=signal+order+' · '+specs+(dc()?'':' · '+timeLabel(1e6/rate)+' / '+tr('sample'));
+    panel.dataset.info=signal+' · '+specs+(dc()?'':' · '+timeLabel(1e6/rate)+' / '+tr('sample'));
     $('scopeSignal').title=$('scopeDetails').title=panel.dataset.info;
     time.hidden=$('scopeZero').hidden=single();
     stats={};
@@ -4577,17 +4398,16 @@ const scope=(()=>{
       const {min,max,mean}=stats[k],delta=mean-baseline(k);
       const gain=k==='U'?frame.gu:k==='I'?frame.gi:k==='J1'?frame.jgain:null;
       button.setAttribute('aria-pressed',String(visible(k)));
-      button.disabled=!eligible(k);
-      button.title=tr(eligible(k)?'Show or hide trace':'Points show ADC samples only. The DAC table is hidden.');
+      button.title=tr('Show or hide trace');
       const label=k==='J1'?k:k+' · '+tr(names[k]);
-      const info=dc()?'PA1':gain?'×'+gain:k==='DAC'?frame.DAC.length+' '+tr('points'):'';
+      const info=gain?'×'+gain:'';
       const rail=min===0 || max===(dc()?65535:4095);
       const difference=dc()?'Δ '+signed(delta*ScopeData.unitsPerCode(frame,k),4)+' '+tr('V'):'Δ '+signed(delta);
       const units=stats[k].units=channelUnits(k);
       button.classList.toggle('converted',!!units);
       if(single()){
         button.innerHTML=tools.summary(frame,stats[k],units);
-        button.title=tr('ADC')+' · '+fmt(mean)+' · '+min+' … '+max+' · PA2 '+fmt(baseline(k),4);
+        button.title=tr('J1 signal');
         return;
       }
       if(units){
@@ -4596,50 +4416,31 @@ const scope=(()=>{
         button.innerHTML='<b>'+label+'<small>'+info+'</small></b><div class="stat"><strong>DC '+
           units.reading(mean)+'</strong><span>p-p '+units.span+'</span></div>'+
           '<div class="range"><span>'+units.range+'</span>'+warning+'</div>';
-        button.title=tr('Mean')+' · '+tr('ADC')+' '+fmt(mean)+' · '+min+' … '+max+' · '+tr('Show or hide trace');
       }else if(!cycle || k!=='J1'){
         button.innerHTML='<b>'+label+'<small>'+info+'</small></b><div class="stat"><small>'+tr('Mean')+'</small><strong>'+fmt(mean)+
         '</strong><span>'+difference+'</span></div><div class="range"><span>'+min+' … '+max+'</span>'+
         (rail?'<em>'+tr('At rail')+'</em>':'')+'<span>p-p '+(max-min)+'</span></div>';
       }else{
-        const unit=tr('mV'),average=tr('ADC')+' · '+tr('Mean')+' '+fmt(mean);
-        const info=frame.j1Block?(quietJ1()?'Ext Volt':tr(frame.j1Index===1?'Start':'Earlier block'))+' · '+blockLabel(frame):tr('Last cycle')+' · '+cycle.n;
-        const trip=tripRange && cycle.n!==tripRange[1]-tripRange[0]?
-          '<span>'+tr('Trip mean')+' '+guardMv(cycle.tripMean)+' · PA2</span>':'';
-        button.innerHTML='<b>J1 ×1<small>'+info+'</small></b>'+
+        const unit=tr('mV');
+        const range=signed(mv(cycle.min),1)+' … '+signed(mv(cycle.max),1)+' '+unit;
+        button.innerHTML='<b>J1<small>×1</small></b>'+
           '<div class="stat"><strong>DC '+signed(mv(cycle.mean),1)+' '+unit+'</strong>'+
           '<span>p-p '+fmt(ScopeData.j1mv(cycle.max-cycle.min),1)+' '+unit+'</span></div>'+
-          '<div class="range"><em id="j1Warning">'+j1.warning+'</em>'+
-          (trip||((j1.warning?'':'<span>'+average+'</span>')+'<span>'+min+' … '+max+'</span>'))+'</div>';
-        button.title=j1.source+'\n'+average+' · '+min+' … '+max+'\n'+(quietJ1()?tr('DC and p-p use the warning window.'):tr('DC and p-p use the last cycle. ADC statistics cover the full block.'));
-        if(tripRange)button.title+='\n'+windowInfo();
+          '<div class="range"><span>'+range+'</span><em id="j1Warning">'+j1.warning+'</em></div>';
+        button.title=j1.source;
       }
     });
-    const note=dc()?[tr('PA1 hardware results, 16 counts per ADC step. ΔV uses the measured PA2 reference before calibration. Times are in milliseconds.')]:
-      [tr('U and I are sequential ADC windows.'),
-       frame.J1.length?'':tr('J1 is inactive in this mode.'),
-       ref?tr('Δ compares each ADC mean to the saved zero.'):tr('Δ is the mean minus code 2048. Use a known zero to check offset at the tips.'),
-       frame.DAC.length?tr('DAC shows the programmed table from index 0. Its phase is illustrative.'):tr('This recording has no DAC table.')];
-    if(!alone() && !single() && axis.value==='physical'){
-      note[2]=tr('U and I are estimates at 3.3 V using each gain and Rref. Sign follows ADC polarity.')+' '+
-        (ref?tr('Zero')+' · U/I #'+zero.seq:tr('Zero')+' · U/I '+tr('ADC')+' 2048')+'.';
-    }
-    if(!dc() && pointsOnly)note[3]=frame.DAC.length?tr('Points show ADC samples only. The DAC table is hidden.'):'';
-    if(axis.value==='fit')note.push(tr('Each trace has its own vertical scale.'));
-    if(frame.tail)note.push(tr('U and I in the last block feed the meter.'));
-    if(cycle){
-      if(alone())note.length=0;
-      if(frame.j1Block){
-        note.unshift((quietJ1()?tr('DC and p-p use the warning window.'):tr('Select the Ext Volt block'))+
-          ' · PA2 '+fmt(frame.pa2,4)+' · '+tr('Warning at capture')+' '+(frame.guardWarn?'ON':'OFF'));
-      }else note.unshift(tr('LCR J1 ×1 ≈ 220/13 mV per code. SCP1 has no PA2 reading. DC and p-p use the last cycle of this block. Ext Volt is separate.'));
-      note.unshift(j1.source+'.');
-    }
     showScopeY(stats.J1?.units);
-    if(frame.wave===5)note.splice(0,note.length,tr('Each frame contains 400 J1 samples. The timebase sets the hardware step. Repeat cadence is independent.'));
-    if(dc())note.push(tr('This short window uses individual device timestamps. V FILTER OFF only changes the voltage monitor stream.'));
-    if(tripRange)note.push(windowInfo()+'.');
-    panel.dataset.note=note.filter(Boolean).join(' ');
+    const note=[];
+    if(frame.wave===5)note.push(tr('The timebase and refresh rate are independent.'));
+    else if(dc())note.push(tr('Use Scope for faster signals.'));
+    else{
+      if(axis.value==='fit')note.push(tr('Each trace has its own vertical scale.'));
+      if(axis.value==='physical')note.push(tr('Voltage and current are estimates.'));
+      if(ref)note.push(tr('Zero')+' · U/I #'+zero.seq);
+      if(cycle && reference())note.push('J1 · '+j1.source);
+    }
+    panel.dataset.note=note.join(' ');
     draw();
   }
   async function importFile(file){
@@ -4702,7 +4503,7 @@ const scope=(()=>{
     });
     if(!coded && !scales.length)left=12;
     const right=W-(j1?(W<580?60:74):19);
-    const top=j1 || frame.guardSelected || scales.length?(H<175?20:24):14,bottom=H-(H<175?23:32);
+    const top=j1 || scales.length?(H<175?20:24):14,bottom=H-(H<175?23:32);
     const domain=duration(),origin=alone()?at('J1',0):0;
     if(zoom && (zoom[1]>domain || zoom[0]<origin))zoom=null;
     $('scopeZoom').hidden=!zoom;
@@ -4776,14 +4577,6 @@ const scope=(()=>{
       ctx.fillText(number(t/unit,5)+(i===cols?' '+tr(ms?'ms':'µs'):''),p,bottom+(H<175?14:17));
     }
     const offset=sampleOffset('J1');
-    const guard=tripVisible && tripRange;
-    if(guard && at('J1',guard[0])<end && at('J1',guard[1])>start){
-      const label='J1 · '+tr('Trip window')+' '+rangeLabel(guard);
-      if(ctx.measureText(label).width+8<right-left){
-        ctx.fillStyle=colors.J1;ctx.textAlign='center';
-        ctx.fillText(label,(left+right)/2,titleY);
-      }
-    }
     ctx.save();ctx.beginPath();ctx.rect(left,top-3,right-left,bottom-top+6);ctx.clip();
     if(converted.length)line(left,(bottom+top)/2,right,(bottom+top)/2,'#aea5cb80');
     if(!fit){
@@ -4797,7 +4590,7 @@ const scope=(()=>{
     }
     if(!single()){
       const period=1e6/ST2.frequencies[frame.fi];
-      const windows=alone()?['J1']:sequential()?available().filter(k=>k!=='DAC'):['U'];
+      const windows=alone()?['J1']:sequential()?available():['U'];
       for(const k of windows){
         const t=at(k,sampleOffset(k)),until=at(k,sampleOffset(k)+frame[k].length);
         if(sequential()){
@@ -4808,14 +4601,6 @@ const scope=(()=>{
           const p=x(t+j*period);
           line(p,top,p,bottom,'#705789');
         }
-      }
-    }
-    if(guard){
-      const a=x(at('J1',guard[0])),b=x(at('J1',guard[1]));
-      if(a<right && b>left){
-        ctx.fillStyle=colors.J1+'10';ctx.strokeStyle=colors.J1+'cb';
-        ctx.fillRect(a,top+2,b-a,bottom-top-4);
-        ctx.strokeRect(a,top+2,b-a,bottom-top-4);
       }
     }
     if(j1){
@@ -4830,32 +4615,25 @@ const scope=(()=>{
     const last=dc()?end:Math.min(end,domain-frame.step*1e6/frame.hz);
     const cursor=Math.min(end,Math.max(start,snapCursor(Math.min(last,Math.max(start,pos)),traces)));
     const read=[];
-    // The exported DAC table describes the nominal sine, not the held
-    // voltage in the pause. Do not extend it across missing DMA blocks.
-    const showDrive=t=>(!frame.j1Block && !frame.aux) || !sequential() ||
-      (t>=at('U',0) && t<at('U',400)) || (t>=at('I',0) && t<at('I',400));
     for(const k of traces.slice().reverse()){
-      const data=frame[k],dac=k==='DAC';
+      const data=frame[k];
       const skip=sampleOffset(k);
-      const n=dac?Math.ceil(domain*frame.hz/1e6/frame.dacStep):data.length+skip;
+      const n=data.length+skip;
       const dt=dc()?0:at(k,1)-at(k,0);
       if(!dc() && (at(k,0)>end || at(k,n)<start))continue;
       const first=dc()?0:Math.max(skip,Math.floor((start-at(k,0))/dt)-1);
       const last=dc()?n:Math.min(n,Math.ceil((end-at(k,0))/dt)+2);
-      ctx.beginPath();ctx.strokeStyle=colors[k];ctx.lineWidth=dac?1.3:1.9;ctx.lineJoin='round';
-      if(dac){ctx.globalAlpha=.78;ctx.setLineDash([5,4]);}
+      ctx.beginPath();ctx.strokeStyle=colors[k];ctx.lineWidth=1.9;ctx.lineJoin='round';
       const spacing=x(dt)-x(0);
       const dots=pointsOnly || dc() || spacing>6;
       const radius=dc()?2.3:Math.min(2.6,Math.max(.85,spacing*.36));
       if(dots)ctx.fillStyle=colors[k];
       let penDown=false;
       for(let i=first;i<last;i++){
-        if(dac && !showDrive(at(k,i))){penDown=false;continue;}
         const a=x(at(k,i)),b=y(k,data[(i-skip)%data.length]);
         if(!pointsOnly){
           if(!penDown)ctx.moveTo(a,b);else ctx.lineTo(a,b);
           penDown=true;
-          if(dac)ctx.lineTo(x(at(k,i+1)),b);
         }
         if(pointsOnly){
           ctx.moveTo(a+radius,b);ctx.arc(a,b,radius,0,Math.PI*2);
@@ -4863,19 +4641,18 @@ const scope=(()=>{
       }
       if(pointsOnly)ctx.fill();else ctx.stroke();
       ctx.setLineDash([]);ctx.globalAlpha=1;
-      if(dac && !showDrive(cursor))continue;
       if(cursor<at(k,skip) || (!dc() && cursor>=at(k,n)))continue;
       let j=0;
       if(dc()){
         for(let i=1;i<n;i++)if(Math.abs(at(k,i)-cursor)<Math.abs(at(k,j)-cursor))j=i;
-      }else j=Math.min(n-1,(dac?Math.floor:Math.round)((cursor-at(k,0))/dt+1e-8));
+      }else j=Math.min(n-1,Math.round((cursor-at(k,0))/dt+1e-8));
       if(j<skip)continue;
       const code=data[(j-skip)%data.length];
       ctx.fillStyle=colors[k];ctx.beginPath();ctx.arc(x(at(k,j)),y(k,code),3.7,0,Math.PI*2);ctx.fill();
       const value=stats[k].units?stats[k].units.reading(code):
         (k==='J1' && j1?.step)?signed(mv(code),1)+' '+tr('mV'):
-        relative && !dac && !(k==='J1' && j1)?signed(code-baseline(k)):String(code);
-      read.unshift({k,index:dac?j%data.length:j,code,value});
+        relative && !(k==='J1' && j1)?signed(code-baseline(k)):String(code);
+      read.unshift({k,index:j,code,value});
     }
     ctx.lineWidth=1;line(x(cursor),top,x(cursor),bottom,'#ece3ff99');
     if(single())tools.overlay(ctx,x,top,bottom,start,end,line);
@@ -4896,7 +4673,7 @@ const scope=(()=>{
     const dt=frame.step*1e6/frame.hz;
     for(const k of traces){
       const size=sampleOffset(k)+frame[k].length;
-      if(k==='DAC' || t<at(k,sampleOffset(k)) || t>=at(k,size))continue;
+      if(t<at(k,sampleOffset(k)) || t>=at(k,size))continue;
       return at(k,Math.min(size-1,Math.round((t-at(k,0))/dt)));
     }
     return t;
@@ -4909,13 +4686,7 @@ const scope=(()=>{
         ' title="'+esc(description)+'">'+esc(value)+'</span>');
     }
     add(timeLabel(t),timeLabel(t),'','readTime');
-    const adc=read.find(sample=>sample.k!=='DAC');
-    if(adc)add('#'+adc.index,tr('ADC sample')+' '+adc.index,'','readIndex');
-    for(const {k,index,code,value} of read){
-      if(k==='DAC')add('#'+index,tr('DAC table index')+' '+index,k,'readIndex');
-      const raw=value===String(code)?'':' · '+tr('ADC')+' '+code;
-      add(value,k+' · '+value+raw,k,'readValue');
-    }
+    for(const {k,value} of read)add(value,k+' · '+value,k,'readValue');
     if(single()){
       const delta=tools.delta(stats.J1.units);
       if(delta)add(delta,delta,'','scopeDelta');
@@ -4969,7 +4740,6 @@ const scope=(()=>{
   axis.onchange=update;
   scopeY.onchange=update;
   $('scopeStyle').onclick=()=>traceStyle(!pointsOnly);
-  block.onchange=j1Block.onchange=()=>{if(selected)select(selected);};
   $('scopeJump').onfocus=()=>scopeDemo?.pause(selected);
   $('scopeJump').onchange=e=>{
     const counts=selected.file.counts,i=counts.indexOf(Number(e.target.value));
@@ -4980,7 +4750,7 @@ const scope=(()=>{
   $('j1Zero').onclick=()=>{
     if(!cycle || cycle.clipped)return;
     const id=selected.file?.counts?.[selected.index]??selected.count??frame.seq;
-    j1Ref={source:sourceId(),code:cycle.mean,id,block:frame.j1Block?'J1 '+blockLabel(frame):frame.tail?(frame.last?'Last block':'First block'):null};
+    j1Ref={source:sourceId(),code:cycle.mean,id};
     hidden.delete('J1');update();
   };
   $('j1Clear').onclick=()=>{j1Ref=null;update();};
@@ -4997,7 +4767,7 @@ const scope=(()=>{
     $('scopeLive').setAttribute('aria-pressed','true');
     capture();
   };
-  $('openScope').onclick=$('diagScope').onclick=open;
+  $('openScope').onclick=open;
   function close(){
     if(panel.hidden)return;
     stop();importId++;drag=null;
@@ -5024,8 +4794,8 @@ const guide=(()=>{
         'The yellow Demo badge means the readings are simulated. Click the badge to try other modes or open a file. You can explore the entire graph without connecting a meter.',
         'Жёлтая плашка «Демо» означает, что показания смоделированы. Нажмите на неё, чтобы выбрать другой режим или открыть файл. График можно изучать без прибора.'],
       ['Switch to your meter','Перейти к прибору',
-        'Enable USB DATA on the meter and select a measurement. Connect a data cable, click Connect USB and select VlasovLab ST2. Look for the USB badge before using a reading. Set the frequency and test level on the meter.',
-        'Включите USB DATA на пинцете и выберите режим измерения. Подключите кабель с линиями данных, нажмите «Подключить USB» и выберите VlasovLab ST2. Проверьте, что появилась плашка USB. Частоту и уровень сигнала задайте на приборе.'],
+        'Enable USB DATA on the meter and select a measurement. Connect a data cable, click Connect USB and select LCR-ST2 Miami Nights. Look for the USB badge before using a reading. Set the frequency and test level on the meter.',
+        'Включите USB DATA на пинцете и выберите режим измерения. Подключите кабель с линиями данных, нажмите «Подключить USB» и выберите LCR-ST2 Miami Nights. Проверьте, что появилась плашка USB. Частоту и уровень сигнала задайте на приборе.'],
       ['Language and layout','Язык и вид окна',
         'The button in the top right shows the current language. Click EN to switch to Russian or RU to switch to English. English is the default. The browser remembers your choice when local storage is available.',
         'Кнопка справа вверху показывает текущий язык. Нажмите EN для перехода на русский или RU для возврата к английскому. При первом запуске выбран английский. Браузер запоминает выбор, если доступно локальное хранилище.'],
@@ -5038,14 +4808,14 @@ const guide=(()=>{
         'Extract both files from the ZIP first. On Windows run ST2-Monitor.cmd next to ST2-Monitor.html. Or open the HTML file directly in desktop Chrome or Edge. Firefox and WebKit can display recordings and demos without WebHID.',
         'Сначала распакуйте оба файла из ZIP. В Windows запустите ST2-Monitor.cmd рядом с ST2-Monitor.html. Можно открыть HTML напрямую в настольном Chrome или Edge. В Firefox и WebKit доступны деморежим и просмотр записей без WebHID.'],
       ['Device missing from the list','Прибора нет в списке',
-        'Check the cable, power and USB DATA setting. Start the meter if it is only charging. This monitor expects VlasovLab ST2 firmware with ST2B reports. Stock FNIRSI 1.5.5 and older DIAG builds use other protocols.',
-        'Проверьте кабель, питание и настройку USB DATA. Если видна только зарядка, включите прибор. Нужна прошивка VlasovLab ST2 с пакетами ST2B. Заводская FNIRSI 1.5.5 и старые DIAG используют другие протоколы.'],
+        "Check the cable, power and USB DATA setting. Start the meter if it is only charging. This monitor requires Miami Nights firmware for LCR-ST2.",
+        "Проверьте кабель, питание и настройку USB DATA. Если видна только зарядка, включите прибор. Для подключения нужна прошивка Miami Nights для LCR-ST2."],
       ['Permission or connection lost','Нет разрешения или пропала связь',
         'Allow HID access in the browser. Close another app using the meter if it has exclusive access. Click Reconnect or choose another device from the source menu. A disconnect ends recording. Start Record again after reconnecting.',
         'Разрешите браузеру доступ к HID. Если прибор занят другой программой, освободите его. Нажмите «Подключить снова» или выберите другой прибор в меню источника. При обрыве запись завершается. После переподключения начните её снова.'],
       ['No new readings','Нет новых показаний',
-        'Return to a measurement on the device, release HOLD and exit CAL TX. If the timeline is visible, return to Live view. Diagnostics shows the most recent packet and any receive errors.',
-        'Вернитесь в режим измерения на приборе, снимите HOLD и выйдите из CAL TX. Если видна шкала воспроизведения, вернитесь к текущим данным. В «Диагностике» видны последний пакет и ошибки приёма.']
+        "Return to a measurement on the meter, release HOLD and exit CAL TX. If the timeline is visible, return to Live view.",
+        "Вернитесь в режим измерения на приборе, снимите HOLD и выйдите из CAL TX. Если видна шкала воспроизведения, вернитесь к текущим данным."]
     ]],
     ['plot','cursor','Graph and readings','График и показания',[
       ['Choose quantities','Выбор величин',
@@ -5071,12 +4841,12 @@ const guide=(()=>{
         'HOLD фиксирует результат на пинцете. «Пауза» останавливает только просмотр на ПК. Пакеты OPEN и LIMIT остаются в журнале и исключаются из статистики измерений.']
     ]],
     ['scope','scope','Scope and DC','Осциллограф и DC',[
-      ['Scope · Capture J1','Scope · Захват J1',
-        'On the meter open VOLTAGE. In the top field, use the arrows to select Scope, then release HOLD. On the PC press S. Monitor shows window summaries at 10 Hz. Scope shows 400 ADC samples per frame. Volts uses the measured PA2 reference, gain and Q15 calibration. Select ADC codes for the original samples.',
-        'На приборе откройте VOLTAGE. В верхнем поле стрелками выберите Scope и снимите HOLD. На ПК нажмите S. Монитор показывает сводки окон с частотой 10 Гц. В осциллографе видны 400 отсчётов АЦП. Для пересчёта в вольты используются измеренная опора PA2, усиление и калибровка Q15. «Коды АЦП» показывают исходные отсчёты.'],
+      ['Capture J1','Захват J1',
+        "On the meter open VOLTAGE. Select Scope with the arrows and release HOLD. On the PC press S. Monitor shows summaries at 10 Hz. Scope shows 400 samples per frame. Choose volts or ADC codes.",
+        "Откройте VOLTAGE на приборе. Стрелками выберите Scope и снимите HOLD. На ПК нажмите S. Монитор показывает сводку 10 раз в секунду. В осциллографе видны 400 отсчётов за кадр. Выберите вольты или коды АЦП."],
       ['Timebase and trigger','Развёртка и синхронизация',
-        'Choose 10 µs/div to 200 ms/div, J1 gain ×1 to ×32 and an edge or Free run. Press Apply once. Settings are confirmed by the next matching frame. A slow sweep may take two seconds. Each division spans 40 sample steps. Fs is the sample rate. T marks a detected edge at #100. Without an edge the meter returns a free-running frame. Reduce gain if CLIP appears.',
-        'Выберите от 10 мкс/дел до 200 мс/дел, усиление J1 от ×1 до ×32 и направление фронта или свободный ход. Нажмите «Применить». Программа проверит параметры по ответному кадру. На медленной развёртке заполнение занимает до двух секунд. В делении 40 шагов. Fs — частота дискретизации. T обозначает обнаруженный фронт на отсчёте № 100. Если фронта нет, прибор возвращает свободный кадр. При CLIP уменьшите усиление.'],
+        'Choose 10 µs/div to 200 ms/div, J1 gain ×1 to ×32 and an edge or Free run. Press Apply once. Settings are confirmed by the next matching frame. A slow sweep may take two seconds. Each division spans 40 sample steps. Fs is the sample rate. T marks a detected edge. Without an edge the meter returns a free-running frame. Reduce gain if CLIP appears.',
+        'Выберите от 10 мкс/дел до 200 мс/дел, усиление J1 от ×1 до ×32 и направление фронта или свободный ход. Нажмите «Применить». Программа проверит параметры по ответному кадру. На медленной развёртке заполнение занимает до двух секунд. В делении 40 шагов. Fs — частота дискретизации. T обозначает обнаруженный фронт. Если фронта нет, прибор возвращает свободный кадр. При CLIP уменьшите усиление.'],
       ['Y scale in Volts','Шкала Y в вольтах',
         'For Scope, Y Auto shows the current volts per division. Choose a fixed step from 5 mV/div to 20 V/div to compare frames with zero in the middle. At 50 mV/div the PC shows ±200 mV (four divisions each way), the meter ±100 mV (two). If Y outside scale appears, increase the step or choose Auto. Arrows mark the side that ran out of space. CLIP means the ADC reached its limit. Changing Y only affects this tab and works during Repeat, in AI Mode and in files.',
         'В Scope рядом с «Вольты» видна текущая цена деления Y. Чтобы сравнить кадры, вместо «Авто» выберите от 5 мВ/дел до 20 В/дел. Ноль по центру. При 50 мВ/дел на ПК видно ±200 мВ (по четыре деления), на пинцете ±100 мВ (по два). При сообщении «За шкалой Y» увеличьте цену деления или выберите «Авто». Стрелки укажут, где сигнал вышел за границу. CLIP означает перегрузку АЦП. Шкала действует только в этой вкладке и сохраняется при повторе, в AI Mode и при просмотре файлов.'],
@@ -5087,41 +4857,41 @@ const guide=(()=>{
         'In V, Scope shows a short window of 32 measurements at the original device timestamps. To follow voltage for longer, turn off LPF in VOLTAGE SETUP. V FILTER OFF marks raw monitor updates up to 50 times per second. A gap stays a gap. Trend also supports 2 s. Each of the 250 columns spans 8 ms. In TREND SETUP → TRACE, LIVE shows the latest voltage in large digits. HOLD reads the last sample in the selected column. MIN/MAX retains peaks and AVG shows the mean.',
         'В режиме V осциллограф показывает короткое окно из 32 измерений по меткам времени прибора. Для длительного наблюдения отключите LPF в VOLTAGE SETUP. При V FILTER OFF монитор получает до 50 значений в секунду и оставляет пропуски на графике. В Trend доступно окно 2 с. На экране прибора ему соответствуют 250 столбцов по 8 мс. В TREND SETUP → TRACE выберите LIVE для крупного показания напряжения. В HOLD видно последнее значение в столбце под курсором. MIN/MAX сохраняет пики, AVG показывает среднее.'],
       ['Read the cursor','Строка под графиком',
-        'The first number is time. The next number, marked #, is the ADC sample index within the block, starting at 0. Aligned U, I and J1 windows share it. Cyan is voltage, pink is current and yellow is J1. The green pair shows an index in the repeating DAC table and its programmed value. Its step and length can differ from the ADC window. Hover over a value for its channel and raw code.',
-        'Первое число — время. Затем идёт номер отсчёта АЦП в блоке, начиная с #0. При совмещении окон у U, I и J1 он общий. Голубой цвет обозначает напряжение, розовый — ток, жёлтый — J1. Зелёная пара показывает номер и значение в повторяющейся таблице ЦАП. У неё свой шаг и длина. Наведите мышь на число, чтобы узнать канал и исходный код.'],
+        "Cursors show time and the readings on each visible trace. Cyan is voltage, pink is current and yellow is J1.",
+        "Курсоры показывают время и значения на видимых кривых. Голубой цвет обозначает напряжение, розовый — ток, жёлтый — J1."],
       ['Show or hide a channel','Включение и выключение каналов',
-        'Click a channel card to hide or restore a trace. At least one remains visible. Hover over J1 for its ADC range and reference. To return to the main graph, click Monitor or press Esc. Click the language code in the header to switch languages.',
-        'Нажимайте на карточки каналов, чтобы скрывать и возвращать кривые. На графике остаётся хотя бы один канал. Наведите мышь на J1, чтобы увидеть диапазон кодов и опору. Для возврата к основному графику нажмите «Монитор» или Esc. Чтобы сменить язык, нажмите на его обозначение вверху.'],
+        "Click a channel card to hide or restore a trace. At least one remains visible. Click Monitor or press Esc to return.",
+        "Нажимайте на карточки каналов, чтобы скрывать и возвращать кривые. На графике остаётся хотя бы один канал. Для возврата нажмите «Монитор» или Esc."],
       ['Capture raw samples','Захват исходных отсчётов',
-        'Press S on Monitor. With compatible SCP1 firmware and an active measurement, Scope requests a frame. Capture takes another one. Repeat refreshes until stopped. Check the source label. The 10 Hz waveform is simulated. SCOPE is experimental and may distort the waveform.',
-        'Нажмите S на вкладке «Монитор». При активном измерении с прошивкой SCP1 откроется захват. «Захват» получает ещё один кадр, «Повтор» обновляет его до остановки. Сверьте источник. Синусоида 10 Гц в примере сгенерирована. SCOPE работает в экспериментальном режиме и может искажать форму сигнала.'],
+        "Press S on Monitor. Capture takes one frame. Repeat keeps updating the plot until stopped. Check the source label to distinguish examples from live data.",
+        "Нажмите S на вкладке «Монитор». «Захват» получает один кадр. «Повтор» обновляет график до остановки. Подпись источника помогает отличить пример от текущих измерений."],
       ['Read the traces','Чтение осциллограмм',
-        'U and I show 400 ADC codes each. J1 depends on the active firmware and measurement. Aligned windows compares sequential acquisitions at a common start. Acquisition order shows their timing. If there are two blocks, the meter uses U and I from the last block. DAC shows the programmed drive table.',
-        'U и I содержат по 400 кодов АЦП. Доступность J1 зависит от прошивки и режима. «Совместить окна» совмещает начало последовательных захватов. «В порядке захвата» учитывает время каждого окна. Из двух блоков в расчёт идут U и I последнего. DAC показывает заданную таблицу возбуждения.'],
-      ['EXT VOLT GUARD · 1.10.0 RC3','EXT VOLT GUARD · 1.10.0 RC3',
-        'When connected to a PC via USB, readings may be distorted and the external voltage warning may fail to appear. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components. SETTINGS → EXT VOLT GUARD → OFF disables all checks, including the 2.5 V cutoff. With Ext Volt ON in LCR, Scope opens the measured J1 block. The yellow J1 button toggles the trip outline without changing readings or scale. The browser remembers the setting. The J1 selector lets you inspect the start independently of U and I. The first block has no trip outline when the meter uses a later block.',
-        'При подключении к ПК по USB показания могут искажаться, а предупреждение о внешнем напряжении может не появиться. Не полагайтесь на автоматическую отсечку. Перед проверкой компонентов обесточьте цепь и полностью разрядите конденсаторы. Пункт SETTINGS → EXT VOLT GUARD → OFF отключает все проверки, включая предел 2,5 В. При выборе ON в LCR сразу виден измерительный блок J1. Жёлтая кнопка J1 включает и скрывает рамку отсечки. Масштаб и показания сохраняются. Браузер запоминает выбор. Начало захвата J1 можно посмотреть отдельно от U и I. Если прибор использует более поздний блок, на первом рамки нет.'],
+        "U shows voltage, I shows current and J1 shows the input signal when available. Overlay aligns the traces at their start. Acquisition order shows the delay between them. The meter samples the channels in sequence.",
+        "U показывает напряжение, I — ток, J1 — входной сигнал, если он есть в записи. «Наложение» совмещает начало кривых. «Порядок захвата» показывает задержку между ними. Прибор опрашивает каналы последовательно."],
+      ['EXT VOLT GUARD · 2.1','EXT VOLT GUARD · 2.1',
+        "When connected to a PC via USB, readings may be distorted and the external voltage warning may fail to appear. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components. SETTINGS → EXT VOLT GUARD → OFF disables all checks, including the 2.5 V cutoff.",
+        "При подключении к ПК по USB показания могут искажаться, а предупреждение о внешнем напряжении может не появиться. Не полагайтесь на автоматическую отсечку. Перед проверкой компонентов обесточьте цепь и полностью разрядите конденсаторы. Пункт SETTINGS → EXT VOLT GUARD → OFF отключает все проверки, включая предел 2,5 В."],
       ['Read the J1 card','Показания J1',
-        'Sample numbers start at zero. At 100 Hz, 120 Hz and 1 kHz, DC and trip use samples 260–299 of block 1. At 10 kHz and 100 kHz, DC and p-p use all 400 samples of block 4 or 15. The outline covers the last 200 or 40 samples used for trip. Trip mean always uses measured PA2, even after Zero J1. The ! flag comes from the meter.',
-        'Нумерация отсчётов начинается с нуля. На 100, 120 Гц и 1 кГц для DC и отсечки служат отсчёты 260–299 блока 1. На 10 и 100 кГц DC и размах вычисляются по всем 400 отсчётам блока 4 или 15. В рамке последние 200 или 40 отсчётов для отсечки. Среднее в рамке всегда отсчитывается от измеренной PA2, даже после «Ноль J1». Флаг «!» передаёт прибор.'],
+        "For J1 ×1, DC is the mean relative to zero. The p-p reading is the difference between the maximum and minimum. Check the range below them for clipping.",
+        "Для J1 ×1 значение DC означает среднее относительно нуля, а p-p — разность между максимумом и минимумом. Ниже видны границы сигнала и предупреждение о перегрузке."],
       ['Read volts and amps','Напряжение и ток',
-        'Select Volts and amps in place of ADC codes. Read U on the cyan scale and I on the pink scale. Each card shows the signed mean (DC), peak-to-peak span and range of the displayed block. Hover over a cursor value for the original code. For AC, subtract 2048 or the saved channel zero, multiply by 3.3 V / 4095 and divide by the channel gain. For current, also divide by Rref in ohms. These are nominal estimates before calibration. The sign follows the ADC. A trace near the ADC rail may be clipped.',
-        'Вместо «Коды АЦП» выберите «Вольты и амперы». Шкала U голубая, I розовая. В карточках видны среднее со знаком (DC), размах p-p и диапазон выбранного блока. Наведите мышь на значение под графиком, чтобы увидеть исходный код. Для переменного сигнала из кода вычитается 2048 или сохранённый ноль канала. Разность умножается на 3,3 В / 4095 и делится на усиление канала. Для тока результат дополнительно делится на Rref в омах. Это оценка до калибровки. Знак соответствует полярности АЦП. У границы АЦП возможен срез вершин.'],
+        "Select Volts and amps to estimate voltage and current from the recorded gains and shunt. For the original samples select ADC codes.",
+        "«Вольты и амперы» показывают оценку напряжения и тока с учётом усиления и шунта. Чтобы посмотреть исходные отсчёты, выберите «Коды АЦП»."],
       ['Inspect individual samples','Отдельные отсчёты',
-        'Click the Lines / Points button to switch views. Points shows only ADC samples. The DAC table disappears because it describes the drive signal. DC values remain visible. Drag to zoom in, then use the arrow keys to step between samples. Neither setting changes the exported raw codes.',
-        'Кнопка «Линии» / «Точки» меняет вид графика. В режиме «Точки» видны только отсчёты АЦП. Таблица ЦАП скрывается, так как она задаёт возбуждение. Значения DC остаются на экране. Выделите участок мышью и перемещайтесь по отсчётам стрелками. В CSV сохраняются исходные коды при любом отображении.'],
+        "Choose Points to see individual samples or Lines to connect them.",
+        "Выберите «Точки», чтобы рассмотреть отдельные отсчёты. «Линии» соединяют соседние точки."],
       ['Separate J1 offset from amplitude','Смещение и размах J1',
-        'For a marked LCR J1 ×1 frame choose Auto, ADC codes or a fixed step such as 500 mV/div. Read the yellow scale on the right. The solid line marks zero and the dashed line marks the mean. DC is the signed shift from zero. The p-p value is the difference between the highest and lowest samples. DC and span use the warning window in the Ext Volt block. Older recordings without a marked window use the last cycle of the selected block.',
-        'В кадре LCR с меткой J1 ×1 выберите «Авто», «Коды АЦП» или фиксированный шаг, например 500 мВ/дел. Жёлтая шкала справа. Сплошная линия показывает ноль, пунктирная — среднее. DC показывает сдвиг среднего относительно нуля со знаком, p-p — разность максимума и минимума. В блоке Ext Volt для DC и размаха используется окно предупреждения. В старых записях без разметки используется последний период выбранного блока.'],
+        "J1 ×1 has its own vertical scale. Choose Auto to fit the trace or fix the scale when comparing frames.",
+        "У J1 ×1 отдельная вертикальная шкала. Выберите «Авто» для подбора масштаба или зафиксируйте его, чтобы сравнивать кадры."],
       ['Choose a J1 reference','Выбор нуля J1',
-        'At ×1 the estimate uses 220/13 mV per code. An ordinary SCP1 frame uses nominal code 2048. A marked quiet capture can supply a measured PA2 reference. Zero J1 stores the selected interval’s mean across U/I gain and range changes. The × beside it restores the frame reference. This comparison affects only the display. It cannot establish calibrated tip voltage or change Ext Volt.',
-        'При усилении ×1 для оценки принято 220/13 мВ на код. Для обычного SCP1 условный ноль равен 2048. В кадре с помеченной паузой возбуждения может передаваться измеренная опора PA2. «Ноль J1» сохраняет среднее выбранного интервала при смене диапазона и усилений U/I. Крестик рядом возвращает опору кадра. Сравнение на экране не даёт калиброванного напряжения на щупах и не меняет работу Ext Volt.'],
+        "Zero J1 uses the current reading as a reference. Click × to restore the original zero. This changes only the display. It does not calibrate the meter or change its protection settings.",
+        "«Ноль J1» принимает текущее показание за точку отсчёта. Нажмите ×, чтобы вернуть исходный ноль. Меняется только график. Калибровка прибора и настройки защиты сохраняются."],
       ['Replay an AI capture','Просмотр записи AI',
         'Open a .scp1.jsonl file with the folder button. Scope starts at the last complete frame. Enter a recorded frame number and press Enter, then step with the arrows. This opens a snapshot of the file. Reopen it to see newer frames. CSV exports the selected raw frame with its original ADC codes.',
         'Откройте файл .scp1.jsonl кнопкой с папкой. Появится последний полный кадр. Введите номер кадра из записи, нажмите Enter и листайте стрелками. Для просмотра новых кадров снова откройте файл. Кнопка CSV сохраняет выбранный кадр с исходными кодами АЦП.'],
       ['Check DC offset','Проверка смещения DC',
-        'In AC, Δ starts as the mean minus code 2048. To compare with a known zero, capture a reference, click Set zero and capture again with the same settings and gains. This changes only the display. ADC bias alone does not establish voltage at the tips. V mode shows only J1 with 32 timestamped PA1 results. PA2 supplies the reference before calibration.',
-        'На переменном сигнале Δ равна среднему коду минус 2048. Снимите кадр на известном нуле, нажмите «Задать ноль» и повторите захват при тех же настройках и усилениях. Это меняет только отображение. По одному смещению АЦП нельзя судить о напряжении на щупах. В режиме V видна только J1 с 32 результатами PA1 по меткам времени. PA2 служит опорой для пересчёта до калибровки.'],
+        "Use Zero U/I to compare voltage and current with a reference frame. Set the J1 reference separately.",
+        "Кнопкой «Ноль U/I» задайте опорный кадр для сравнения напряжения и тока. Ноль для J1 устанавливается отдельно."],
       ['Save a waveform','Сохранение осциллограммы',
         'Click a channel to hide it. Drag to zoom and double-click to reset. Save the selected frame with CSV in Scope. Use the folder here to reopen a scope CSV or legacy 1 kHz U/I/J1 diode file. Browser measurement recordings do not include these frames.',
         'Нажмите на канал, чтобы скрыть его. Выделите участок для увеличения, двойной щелчок вернёт весь кадр. Кнопка CSV в осциллографе сохраняет выбранный кадр. Здесь же через папку откройте CSV осциллографа или диодного теста U/I/J1 на 1 кГц. В обычную запись измерений браузера эти кадры не входят.']
@@ -5140,13 +4910,13 @@ const guide=(()=>{
         'Use Export to save a CSV immediately. Check private browsing and site storage settings. Leave this tab open until the export is complete.',
         'Сразу сохраните CSV через «Экспорт». Проверьте настройки приватного режима и разрешения на хранение данных. Дождитесь окончания выгрузки перед закрытием вкладки.']
     ]],
-    ['diagnostics','chip','Diagnostics','Диагностика',[
-      ['When to use Diagnostics','Когда открыть диагностику',
-        'For gaps, check the USB packet count and receive errors. For unstable readings, check the supply, ADC minimum and maximum, gain and clipping. Packet is the device sequence number. Device time counts from startup. The ADC window has its own timestamp, so it may be older than the displayed reading. Use Oscilloscope to see individual samples.',
-        'При пропусках посмотрите номер пакета и ошибки приёма USB. Если показания нестабильны, проверьте питание, минимум и максимум АЦП, усиления и перегрузку. «Пакет» — порядковый номер сообщения прибора. Время прибора отсчитывается от запуска. У окна АЦП своя метка времени, и оно может быть старше текущего измерения. Отдельные отсчёты видны в осциллографе.'],
-      ['Check the signal path','Проверка сигнала',
-        'Read via USB retrieves the latest ADC range, gain, clipping and motion data in ST2BLOG. Compare device and ADC times. During browser recording this runs automatically. Older firmware may return only a short recording acknowledgement.',
-        '«Считать с USB» запрашивает последний диапазон АЦП, усиления, перегрузку и данные движения через ST2BLOG. Сравните время прибора и окна АЦП. Во время записи опрос идёт автоматически. Старые прошивки могут отвечать только подтверждением записи.'],
+    ['calibration','chip','Calibration','Калибровка',[
+      ['Original tables','Исходные таблицы',
+        "FACTORY is the original backup. WORKING is the working table. CAL TX transfers both tables. It does not back up a USER calibration.",
+        "FACTORY — заводская резервная таблица, WORKING — рабочая. Команда CAL TX передаёт обе таблицы. Пользовательская калибровка USER в выгрузку не входит."],
+      ['Before RESET','Перед сбросом',
+        "RESET clears USER. It keeps both original tables and the built-in corrections. After reset the meter selects WORKING if valid, otherwise FACTORY. If both are invalid it reports NO CAL.",
+        "RESET удаляет калибровку USER. Обе исходные таблицы и встроенные поправки сохраняются. После сброса прибор выбирает исправную WORKING, иначе FACTORY. Если обе непригодны, появляется NO CAL."],
       ['External voltage','Внешнее напряжение',
         'Compatible firmware marks an Ext Volt event with HOLD and LIMIT. The monitor shows the last probe values and threshold in mV. These are diagnostic fields, excluded from impedance calculations. The monitor cannot infer guard support from a J1 trace.',
         'При срабатывании Ext Volt совместимая прошивка передаёт HOLD и LIMIT со специальной меткой. Монитор показывает последние пробы и порог в мВ. Эти данные исключены из расчётов импеданса. По наличию J1 нельзя определить поддержку защиты.'],
@@ -5162,8 +4932,8 @@ const guide=(()=>{
         'Pause freezes the display. Record and Stop control browser sessions. Pause AI recording suspends writing the AI archives while live preview continues. Stop the separate recorder with ST2-AI.cmd stop.',
         '«Пауза» останавливает просмотр. «Запись» и «Стоп» управляют сеансом браузера. «Пауза записи AI» приостанавливает запись архивов AI, просмотр продолжается. Чтобы завершить отдельную запись, выполните ST2-AI.cmd stop.'],
       ['USB and recording status','Связь с прибором и запись',
-        'USB live means fresh ST2B packets are arriving. In Scope, check that the frame number advances. AI recording paused keeps the preview running. Display paused freezes your view. If USB responds but ST2B stops, the recorder reopens HID and requests fresh frames automatically. Reconnect the cable if the warning persists.',
-        '«USB подключён» означает, что поступают свежие пакеты ST2B. В осциллографе проверьте, растёт ли номер кадра. При паузе записи AI просмотр продолжается. Пауза просмотра удерживает кадр на экране. Если USB отвечает, но нет ST2B, программа сама переоткроет HID и запросит новые кадры. Если предупреждение остаётся, переподключите кабель.'],
+        'USB live means fresh readings are arriving. In Scope, check that the frame number advances. AI recording paused keeps the preview running. Display paused freezes your view. If USB responds but readings stop, the recorder reopens HID and requests fresh frames automatically. Reconnect the cable if the warning persists.',
+        '«USB подключён» означает, что поступают свежие измерения. В осциллографе проверьте, растёт ли номер кадра. При паузе записи AI просмотр продолжается. Пауза просмотра удерживает кадр на экране. Если USB отвечает, но нет измерений, программа сама переоткроет HID и запросит новые кадры. Если предупреждение остаётся, переподключите кабель.'],
       ['After restarting AI Mode','После перезапуска AI Mode',
         'The live window follows the next session on the same local port for five minutes. If you paused the display or have unsaved edits, use Open new AI session. If the old window stays offline, run ST2-AI.cmd to reopen the active session.',
         'В течение пяти минут окно просмотра может перейти в следующий сеанс на том же локальном порту. При остановленном просмотре или несохранённых правках нажмите «Открыть новый сеанс AI». Если старое окно осталось без связи, запустите ST2-AI.cmd, чтобы открыть действующий сеанс.'],
@@ -5188,12 +4958,12 @@ const guide=(()=>{
   const message=(en,ru)=>lang==='ru'?ru:en;
   let active;
   const keywords={
-    scope:'осциллограмма осциллограммы осциллограф оцифровка синусоида постоянка сдвиг ток смещение waveform oscilloscope offset current SCP1 рамка рамки окна защита PRE PC15',
+    scope:'осциллограмма осциллограммы осциллограф оцифровка синусоида постоянка сдвиг ток смещение waveform oscilloscope offset current SCP1 защита J1',
     start:'язык русский английский language english russian компактный компактно compact баннер',
     usb:'подключение подключить кабель браузер connection connect WebHID Windows',
     plot:'приближение увеличение эталон курсоры метка метки события markers events zoom cursors',
     files:'экспорт импорт сеанс архив запись сохранение файлы export import save session archive',
-    diagnostics:'перегрузка калибровка диагностика защита Ext Volt DC Guard calibration diagnostics',
+    calibration:'калибровка сброс резервная копия calibration backup reset USER FACTORY WORKING CAL TX',
     keys:'горячие клавиши сочетания hotkeys shortcut'
   };
   const normalize=s=>s.toLowerCase().replaceAll('ё','е');
@@ -5251,7 +5021,7 @@ const guide=(()=>{
   function open(id){
     if(modal.open)return;
     closeMenu();
-    active=id || (!$('scope').hidden?'scope':state.tab==='diagnostics'?'diagnostics':state.tab==='history'?'files':state.type==='shared'?'ai':'start');
+    active=id || (!$('scope').hidden?'scope':state.tab==='calibration'?'calibration':state.tab==='history'?'files':state.type==='shared'?'ai':'start');
     input.value='';
     modal.showModal();labels();
     $('guideClose').focus({preventScroll:true});
@@ -5352,7 +5122,7 @@ function refresh() {
   const notices=[state.warning?.()];
   const guard=liveMode() && s.last?.guard_mV?s.last:r;
   if(guard?.guard_mV)notices.push(guardText(guard));
-  if(state.inCal) notices.push(state.rx.done?tr('Both tables received. Download them in Diagnostics and exit CAL TX on the meter.'):tr('Receiving CAL TX. See Diagnostics for progress.'));
+  if(state.inCal) notices.push(state.rx.done?tr('Both tables received. Download them in Calibration and exit CAL TX on the meter.'):tr('Receiving CAL TX. See Calibration for progress.'));
   else if(state.stale && state.type!=='shared') notices.push(tr('No packets for over 4 seconds. Showing the last reading. Check USB and the measurement mode.'));
   if(state.rec && state.featureMessage) notices.push(state.featureMessage());
   txt('warning',notices.filter(Boolean).join('\n'));show('warning',!!$('warning').textContent);
@@ -5372,7 +5142,7 @@ function refresh() {
       $('plot').getContext('2d').clearRect(0,0,1e5,1e5);
       drawJournal(s,null);
     }
-  } else if(state.tab==='diagnostics') drawDiagnostics(s,r);
+  } else if(state.tab==='calibration') drawCalibration();
 }
 function schedule() {
   if(!refreshTick) refreshTick=requestAnimationFrame(()=>{refreshTick=0;refresh();});
@@ -5431,7 +5201,7 @@ function append(r) {
   state.breakNext=false;
   if(state.type==='usb' && !state.rec) state.unsaved=true;
   if(state.rec && !state.rec.stopping && s.rows.length-state.rec.lastFlush>=20) flushRecording();
-  if(state.focus===null || state.rec || state.tab==='diagnostics') schedule();
+  if(state.focus===null || state.rec || state.tab==='calibration') schedule();
 }
 function canChange() {
   if(state.rec) {toast(tr('Stop recording first.'),true);return false;}
@@ -5440,8 +5210,8 @@ function canChange() {
 }
 // The display cursor and a manual recording are independent of AI archiving.
 function sharedLink(link,timeouts=0){
-  if(link==='feature' && timeouts>=2)return tr('USB responds · ST2B timeout')+' ×'+timeouts+' · '+tr('Reconnect USB');
-  return tr(({feature:'USB responds · waiting for ST2B',cal:'CAL TX · measurements suspended',
+  if(link==='feature' && timeouts>=2)return tr('USB responds · no readings')+' ×'+timeouts+' · '+tr('Reconnect USB');
+  return tr(({feature:'USB responds · waiting for readings',cal:'CAL TX · measurements suspended',
     live:'USB live'})[link]||'Waiting for USB');
 }
 function sharedLost(){
@@ -5508,7 +5278,7 @@ function drawSharedView(s) {
   $('sharedBar').title=tr('Only the AI archives pause. Live display and manual recording continue.');
 }
 function startSharedView() {
-  const s=new Session('VlasovLab ST2','ai');
+  const s=new Session('LCR-ST2 Miami Nights','ai');
   const view=s.shared={label:'',lost:false,done:false,controlEpoch:0};
   const active=()=>state.session===s && state.type==='shared';
   const accept=aiReader(s,(row,cut)=>{
@@ -5691,7 +5461,7 @@ async function loadFile(file) {
     if(state.rec||state.opening) return;
     detach();
     if(!s.last) {
-      startSession(s,'closed',rx);go('diagnostics');return;
+      startSession(s,'closed',rx);go('calibration');return;
     }
     startSession(s,'file',rx);
     toast(tr('Packets loaded — ')+s.rows.length+(current()!==s.last?tr('. Showing the latest new sample.'):''));
@@ -5843,10 +5613,10 @@ async function connect(choose=false) {
   try {
     const devices=knownDevice && !choose?[knownDevice]:await hidApi.requestDevice({filters:[hidFilter]});
     if(!devices.length) return;
-    if(devices.length!==1 || !ST2.isMeter(devices[0])) throw Error(tr('Select one VlasovLab ST2 with compatible firmware.'));
+    if(devices.length!==1 || !ST2.isMeter(devices[0])) throw Error(tr('Select one LCR-ST2 Miami Nights with compatible firmware.'));
     selected=devices[0];
     if(!selected.opened) await selected.open();
-    if(!rejoin) startSession(new Session('VlasovLab ST2','usb'),'usb');
+    if(!rejoin) startSession(new Session('LCR-ST2 Miami Nights','usb'),'usb');
     else {
       stopPlay();
       Object.assign(state,{focus:null,type:'usb',breakNext:true,stale:false,warning:null,lastPacket:Date.now(),diag:null,rx:new ST2.Calibration()});
@@ -5859,7 +5629,7 @@ async function connect(choose=false) {
   } catch(e) {
     if(selected===knownDevice) knownDevice=null;
     if(selected?.opened && selected!==state.device) selected.close().catch(()=>{});
-    if(e.name!=='NotFoundError') warn(tr('Could not open VlasovLab ST2. ')+e.message);
+    if(e.name!=='NotFoundError') warn(tr('Could not open LCR-ST2 Miami Nights. ')+e.message);
   } finally {state.opening=false;refresh();}
 }
 function onReport(event) {
@@ -5874,7 +5644,7 @@ function onReport(event) {
         state.inCal=true;state.rx=new ST2.Calibration();
       }
       state.lastPacket=Date.now();state.stale=false;
-      if(state.rx.push(v)) toast(tr('Both tables received. Open Diagnostics.'));
+      if(state.rx.push(v)) toast(tr('Both tables received. Open Calibration.'));
       schedule();return;
     }
     const row=ST2.decode(v),last=state.session.last;
@@ -5900,11 +5670,11 @@ async function readFeature() {
     state.diag=ST2.diagnostics(v);
     const short=state.diag.diag_ms==null;
     state.featureDelay=short?1000:340;
-    state.featureMessage=short?()=>tr('Short ST2BLOG reply. Recording is acknowledged, but signal path diagnostics are unavailable.'):null;
+    state.featureMessage=null;
   } catch(e) {
     if(device!==state.device) return;
     state.diag=null;state.featureDelay=4000;
-    state.featureMessage=()=>tr('No ST2BLOG reply. The meter may sleep or power off on its timer. Readings arrive separately.');
+    state.featureMessage=()=>tr('The meter may sleep or power off during recording. Check its timer settings.');
   } finally {
     if(device===state.device) {state.pending=false;schedule();}
   }
@@ -5933,7 +5703,6 @@ function tick() {
   // SWEEP only publishes completed rows. HOLD can silence the input endpoint
   // while control transfers and the recorder should remain active.
   if(state.rec && !state.rec.stopping && age>=state.featureDelay) readFeature();
-  if(state.tab==='diagnostics' && age>=3200 && $('feature').disabled && !state.rec && !state.pending) schedule();
 }
 function exportCal(action) {
   const pair=state.rx.done;
@@ -6045,7 +5814,6 @@ $('connect').onclick=()=>{
   resetTable('notes');setJournal(true);go('monitor');
   $('journal').scrollIntoView({block:'nearest'});
 };
-$('feature').onclick=readFeature;
 $('source').onclick=()=>menu($('source'),[
   ...(document.body.dataset.shared && !state.session.shared?[[tr('Resume shared view'),'wave',()=>{
     if(!canChange())return;
@@ -6056,7 +5824,7 @@ $('source').onclick=()=>menu($('source'),[
   ...(knownDevice && !state.device && state.type!=='shared'?[[tr('Choose another device…'),'usb',()=>connect(true)]]:[]),
   ...(state.type==='usb'?[[tr('New USB session'),'usb',()=>{
     if(!canChange())return;
-    startSession(new Session('VlasovLab ST2','usb'),'usb');
+    startSession(new Session('LCR-ST2 Miami Nights','usb'),'usb');
   }]]:[]),'',tr('Simulated data'),
   ...Object.entries(examples).map(([k,title])=>[tr(title),'wave',()=>{
     if(!canChange())return;

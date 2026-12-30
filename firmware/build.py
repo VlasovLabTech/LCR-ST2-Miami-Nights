@@ -10,14 +10,14 @@ prefix='arm-none-eabi-'
 def run(tool,*args):
     return sp.check_output([prefix+tool,*args],text=True).strip()
 
-def make(out,vid,pid,lab):
+def make(out,vid,pid):
     out.mkdir(exist_ok=True,parents=True)
     flags=['-mcpu=cortex-m4','-mthumb','-mfpu=fpv4-sp-d16','-mfloat-abi=hard',
            '-std=gnu11','-Os','-fno-math-errno','-ffunction-sections','-fdata-sections',
            '-fno-strict-aliasing','-fstack-usage','-finput-charset=UTF-8','-fexec-charset=UTF-8',
            '-Wall','-Wextra','-Werror=implicit-function-declaration','-Werror=return-type',
            '-Werror=incompatible-pointer-types','-I.','-Iassets',
-           f'-DST2_VID={vid}',f'-DST2_PID={pid}',f'-DJ1_LAB={lab}']
+           f'-DST2_VID={vid}',f'-DST2_PID={pid}']
     objects=[]
     for folder in ('.','hal','meter','ui'):
         for src in sorted(Path(folder).glob('*.c')):
@@ -25,10 +25,10 @@ def make(out,vid,pid,lab):
             obj=out/(folder.strip('.')+'_'+src.stem+'.o')
             run('gcc',*flags,'-c',src,'-o',obj)
             objects.append(obj)
-    elf=out/'ST210RC3.elf'
-    binary=out/'ST210RC3.BIN'
+    elf=out/'ST2V21.elf'
+    binary=out/'ST2V21.BIN'
     run('gcc',*flags,'-nostartfiles','--specs=nano.specs','--specs=nosys.specs',
-        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST210RC3.map',
+        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST2V21.map',
         *objects,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf)
     run('objcopy','-O','binary','--gap-fill=0xff',elf,binary)
     raw=binary.read_bytes()
@@ -44,18 +44,19 @@ def make(out,vid,pid,lab):
     assert not any(n in nm for n in ('pvPortMalloc','xTaskCreate','vTaskDelay','_sbrk','_malloc_r'))
     digest=hashlib.sha256(raw).hexdigest()
     constants={t[1]:int(t[2]) for line in Path('version.h').read_text().splitlines()
-               if len(t:=line.split())==3 and t[1] in ('ST2_MAJOR','ST2_MINOR','ST2_PATCH')}
-    version='{ST2_MAJOR}.{ST2_MINOR}.{ST2_PATCH} RC3'.format(**constants)
+               if len(t:=line.split())==3 and t[1] in ('ST2_MAJOR','ST2_MINOR')}
+    version='{ST2_MAJOR}.{ST2_MINOR}'.format(**constants)
     revision=next(int(s.split()[2],0) for s in Path('version.h').read_text().splitlines() if s.startswith('#define ST2_BCD '))
     assert version.upper().encode()+b'\0' in raw
-    badge=next(line.split()[2].strip('"') for line in Path('version.h').read_text().splitlines() if line.startswith('#define ST2_BADGE '))
+    badge=version
+    assert revision==int('{ST2_MAJOR:02}{ST2_MINOR}0'.format(**constants),16)
     assert ('V'+badge).encode()+b'\0' in raw
-    info=dict(version=version,lab='AB'[lab-1],badge='V'+badge,usb_release=f'{revision:04x}',compiler=run('gcc','--version').splitlines()[0],
+    info=dict(version=version,lab='B',protocol='SCP03',badge='V'+badge,usb_release=f'{revision:04x}',compiler=run('gcc','--version').splitlines()[0],
         usb=f'{vid:04x}:{pid:04x}',sha256=digest,bytes=len(raw),flash_free=220*1024-len(raw),
         ram_static=sym['_end']-0x20000000,stack_space=sym['_stack']-sym['_end'],
         reset=hex(vec[1]),app_base='0x08008000',settings=['0x0803f000','0x0803f800'])
     (out/'manifest.json').write_text(json.dumps(info,indent=2)+'\n',encoding='ascii')
-    (out/'ST210RC3.sha256').write_text(digest+'  ST210RC3.BIN\n',encoding='ascii')
+    (out/'ST2V21.sha256').write_text(digest+'  ST2V21.BIN\n',encoding='ascii')
     print(run('size',elf))
     print(json.dumps(info,indent=2))
     return raw
@@ -70,12 +71,10 @@ if __name__=='__main__':
     vid,pid=(int(x,16) for x in a.usb_id.split(':'))
     if not (0<vid<65535 and 0<pid<65535) or (a.public and (vid,pid)==(0x1209,1)):
         p.error('supply a valid assigned USB identifier')
-    lab=2  # Guard needs the J1 slot.
-    if (vid,pid)==(0x1209,1):
-        print('TEST ONLY: 1209:0001 is shared, not unique. Do not distribute devices with it.')
-    raw=make(Path('build'),vid,pid,lab)
+    if (vid,pid)==(0x1209,1):print('USB 1209:0001 is shared. Private tests only. See https://pid.codes/1209/0001/')
+    raw=make(Path('build'),vid,pid)
     if a.repeat:
         import tempfile
         with tempfile.TemporaryDirectory(dir='build') as d:
-            assert raw==make(Path(d),vid,pid,lab)
+            assert raw==make(Path(d),vid,pid)
         print('PASS byte-identical independent builds')

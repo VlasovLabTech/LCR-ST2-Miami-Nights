@@ -1,4 +1,4 @@
-// 1.10.0 T8. Timers stay phase locked. Output is held at lut[0] from
+// Timers stay phase locked. Output is held at lut[0] from
 // the I/J1 boundary. PC14 (reference resistor) and regular U/I gains
 // are untouched. PC15 selects the input of the separate U/I path.
 // The whole slot uses CH0 x1 with PC15 low. Only the late window counts.
@@ -21,7 +21,7 @@ static void flat_bank(uint16_t *dst,unsigned words){
     for(unsigned i=0;i<words;i++)dst[i]=mid;
 }
 static void quiet_start(const Rate *r){
-    quiet.on=J1_LAB==2 && plan.side==LAB_LCR && guard_mv && plan.wave==M_SINE;
+    quiet.on=plan.side==LCR_PAIRED && guard_mv && plan.wave==M_SINE;
     quiet.slice=0;
     quiet.bank=plan.fi==4 ? 360 : 400;
     quiet.sample_block=plan.fi==4 ? 15 : plan.fi==3 ? 4 : 1;

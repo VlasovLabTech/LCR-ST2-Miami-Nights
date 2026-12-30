@@ -44,7 +44,7 @@ const chNames = {R_ohm:['R','ohm','Resistance, real part'],X_ohm:['X','ohm','Rea
   Z_ohm:['|Z|','ohm','Impedance magnitude'],Q:['Q','','Quality factor'],D:['D','','Dissipation factor'],
   angle:['φ','deg','Phase from X and R'],IF_A:['IF','A','Forward current'],IR_A:['IR','A','Reverse current'],
   VR_V:['VR','V','Reverse voltage'],raw_V:['V raw','V','Before smoothing'],event_ms:['Δt','ms','Duration'],
-  battery_mV:['PA0','mV','Supply estimate from PA0']};
+  battery_mV:['Vbat','mV','Estimated supply voltage']};
 function channel(key,r) {
   const [name,unit,label] = key==='value' ?
     [({D:'Vf',V:'U'})[currentMode(r)]||currentMode(r),modeUnit(r),labelOf(r)] : chNames[key];

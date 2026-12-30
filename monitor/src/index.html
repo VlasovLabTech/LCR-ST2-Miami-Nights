@@ -41,7 +41,7 @@
   <nav aria-label="Application">
    <button data-nav="monitor" aria-current="page" title="Monitor" aria-label="Monitor"><i data-icon="wave"></i><span>Monitor</span></button>
    <button data-nav="history" title="Sessions" aria-label="Sessions"><i data-icon="folder"></i><span>Sessions</span></button>
-   <button data-nav="diagnostics" title="Diagnostics" aria-label="Diagnostics"><i data-icon="chip"></i><span>Diagnostics</span></button>
+   <button data-nav="calibration" title="Calibration" aria-label="Calibration"><i data-icon="chip"></i><span>Calibration</span></button>
   </nav>
    <div class="tools">
    <div class="actions controls" id="controls">
@@ -169,17 +169,12 @@
   <p>This browser stores your sessions locally. Export important sessions to CSV before clearing browser data.</p>
   <div id="archive" class="panel"></div>
  </section>
- <section id="diagnostics" hidden>
-  <div class="sectionHead"><h2>Diagnostics</h2><div class="actions">
-   <button id="diagScope" class="scopeLink"><i data-icon="scope"></i>Oscilloscope</button>
-   <span id="diagSource"></span><button id="feature"><i data-icon="refresh"></i>Read via USB</button>
-  </div></div>
-  <p id="diagPurpose">Use this page to check USB packet loss, power and ADC clipping when readings look wrong.</p>
-  <p id="diagInfo"></p>
-  <div id="system" class="panel"></div>
+ <section id="calibration" hidden>
+  <div class="sectionHead"><h2>Calibration</h2></div>
   <section class="panel cal">
    <div class="line"><h3>Calibration tables</h3><span id="calState"></span></div>
    <p>Select CAL TX on the meter. After two matching passes you can download both tables and the comparison. Exit CAL TX on the meter to stop the transfer.</p>
+   <p class="calNotice">RESET keeps both FNIRSI tables and the built-in corrections, but clears USER calibration. CAL TX exports only FACTORY and WORKING.</p>
    <div id="calActions" hidden>
     <p id="calInfo"></p>
     <div class="actions">
@@ -188,7 +183,7 @@
    </div>
   </section>
  </section>
- <footer><span>VlasovLab <b>·</b>LCR-ST2 <b>·</b>Monitor RC1</span><span id="footerText"></span></footer>
+ <footer><span>VlasovLab <b>·</b>LCR-ST2 <b>·</b>Monitor 2.1</span><span id="footerText"></span></footer>
 </main>
 <div id="menu" role="menu" popover></div>
 <input type="file" id="file" accept=".csv,.hid,.st2ai" hidden>

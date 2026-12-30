@@ -84,7 +84,7 @@ function refresh() {
   const notices=[state.warning?.()];
   const guard=liveMode() && s.last?.guard_mV?s.last:r;
   if(guard?.guard_mV)notices.push(guardText(guard));
-  if(state.inCal) notices.push(state.rx.done?tr('Both tables received. Download them in Diagnostics and exit CAL TX on the meter.'):tr('Receiving CAL TX. See Diagnostics for progress.'));
+  if(state.inCal) notices.push(state.rx.done?tr('Both tables received. Download them in Calibration and exit CAL TX on the meter.'):tr('Receiving CAL TX. See Calibration for progress.'));
   else if(state.stale && state.type!=='shared') notices.push(tr('No packets for over 4 seconds. Showing the last reading. Check USB and the measurement mode.'));
   if(state.rec && state.featureMessage) notices.push(state.featureMessage());
   txt('warning',notices.filter(Boolean).join('\n'));show('warning',!!$('warning').textContent);
@@ -104,7 +104,7 @@ function refresh() {
       $('plot').getContext('2d').clearRect(0,0,1e5,1e5);
       drawJournal(s,null);
     }
-  } else if(state.tab==='diagnostics') drawDiagnostics(s,r);
+  } else if(state.tab==='calibration') drawCalibration();
 }
 function schedule() {
   if(!refreshTick) refreshTick=requestAnimationFrame(()=>{refreshTick=0;refresh();});
@@ -163,7 +163,7 @@ function append(r) {
   state.breakNext=false;
   if(state.type==='usb' && !state.rec) state.unsaved=true;
   if(state.rec && !state.rec.stopping && s.rows.length-state.rec.lastFlush>=20) flushRecording();
-  if(state.focus===null || state.rec || state.tab==='diagnostics') schedule();
+  if(state.focus===null || state.rec || state.tab==='calibration') schedule();
 }
 function canChange() {
   if(state.rec) {toast(tr('Stop recording first.'),true);return false;}
@@ -172,8 +172,8 @@ function canChange() {
 }
 // The display cursor and a manual recording are independent of AI archiving.
 function sharedLink(link,timeouts=0){
-  if(link==='feature' && timeouts>=2)return tr('USB responds · ST2B timeout')+' ×'+timeouts+' · '+tr('Reconnect USB');
-  return tr(({feature:'USB responds · waiting for ST2B',cal:'CAL TX · measurements suspended',
+  if(link==='feature' && timeouts>=2)return tr('USB responds · no readings')+' ×'+timeouts+' · '+tr('Reconnect USB');
+  return tr(({feature:'USB responds · waiting for readings',cal:'CAL TX · measurements suspended',
     live:'USB live'})[link]||'Waiting for USB');
 }
 function sharedLost(){
@@ -240,7 +240,7 @@ function drawSharedView(s) {
   $('sharedBar').title=tr('Only the AI archives pause. Live display and manual recording continue.');
 }
 function startSharedView() {
-  const s=new Session('VlasovLab ST2','ai');
+  const s=new Session('LCR-ST2 Miami Nights','ai');
   const view=s.shared={label:'',lost:false,done:false,controlEpoch:0};
   const active=()=>state.session===s && state.type==='shared';
   const accept=aiReader(s,(row,cut)=>{
@@ -423,7 +423,7 @@ async function loadFile(file) {
     if(state.rec||state.opening) return;
     detach();
     if(!s.last) {
-      startSession(s,'closed',rx);go('diagnostics');return;
+      startSession(s,'closed',rx);go('calibration');return;
     }
     startSession(s,'file',rx);
     toast(tr('Packets loaded — ')+s.rows.length+(current()!==s.last?tr('. Showing the latest new sample.'):''));
@@ -575,10 +575,10 @@ async function connect(choose=false) {
   try {
     const devices=knownDevice && !choose?[knownDevice]:await hidApi.requestDevice({filters:[hidFilter]});
     if(!devices.length) return;
-    if(devices.length!==1 || !ST2.isMeter(devices[0])) throw Error(tr('Select one VlasovLab ST2 with compatible firmware.'));
+    if(devices.length!==1 || !ST2.isMeter(devices[0])) throw Error(tr('Select one LCR-ST2 Miami Nights with compatible firmware.'));
     selected=devices[0];
     if(!selected.opened) await selected.open();
-    if(!rejoin) startSession(new Session('VlasovLab ST2','usb'),'usb');
+    if(!rejoin) startSession(new Session('LCR-ST2 Miami Nights','usb'),'usb');
     else {
       stopPlay();
       Object.assign(state,{focus:null,type:'usb',breakNext:true,stale:false,warning:null,lastPacket:Date.now(),diag:null,rx:new ST2.Calibration()});
@@ -591,7 +591,7 @@ async function connect(choose=false) {
   } catch(e) {
     if(selected===knownDevice) knownDevice=null;
     if(selected?.opened && selected!==state.device) selected.close().catch(()=>{});
-    if(e.name!=='NotFoundError') warn(tr('Could not open VlasovLab ST2. ')+e.message);
+    if(e.name!=='NotFoundError') warn(tr('Could not open LCR-ST2 Miami Nights. ')+e.message);
   } finally {state.opening=false;refresh();}
 }
 function onReport(event) {
@@ -606,7 +606,7 @@ function onReport(event) {
         state.inCal=true;state.rx=new ST2.Calibration();
       }
       state.lastPacket=Date.now();state.stale=false;
-      if(state.rx.push(v)) toast(tr('Both tables received. Open Diagnostics.'));
+      if(state.rx.push(v)) toast(tr('Both tables received. Open Calibration.'));
       schedule();return;
     }
     const row=ST2.decode(v),last=state.session.last;
@@ -632,11 +632,11 @@ async function readFeature() {
     state.diag=ST2.diagnostics(v);
     const short=state.diag.diag_ms==null;
     state.featureDelay=short?1000:340;
-    state.featureMessage=short?()=>tr('Short ST2BLOG reply. Recording is acknowledged, but signal path diagnostics are unavailable.'):null;
+    state.featureMessage=null;
   } catch(e) {
     if(device!==state.device) return;
     state.diag=null;state.featureDelay=4000;
-    state.featureMessage=()=>tr('No ST2BLOG reply. The meter may sleep or power off on its timer. Readings arrive separately.');
+    state.featureMessage=()=>tr('The meter may sleep or power off during recording. Check its timer settings.');
   } finally {
     if(device===state.device) {state.pending=false;schedule();}
   }
@@ -665,7 +665,6 @@ function tick() {
   // SWEEP only publishes completed rows. HOLD can silence the input endpoint
   // while control transfers and the recorder should remain active.
   if(state.rec && !state.rec.stopping && age>=state.featureDelay) readFeature();
-  if(state.tab==='diagnostics' && age>=3200 && $('feature').disabled && !state.rec && !state.pending) schedule();
 }
 function exportCal(action) {
   const pair=state.rx.done;
@@ -777,7 +776,6 @@ $('connect').onclick=()=>{
   resetTable('notes');setJournal(true);go('monitor');
   $('journal').scrollIntoView({block:'nearest'});
 };
-$('feature').onclick=readFeature;
 $('source').onclick=()=>menu($('source'),[
   ...(document.body.dataset.shared && !state.session.shared?[[tr('Resume shared view'),'wave',()=>{
     if(!canChange())return;
@@ -788,7 +786,7 @@ $('source').onclick=()=>menu($('source'),[
   ...(knownDevice && !state.device && state.type!=='shared'?[[tr('Choose another device…'),'usb',()=>connect(true)]]:[]),
   ...(state.type==='usb'?[[tr('New USB session'),'usb',()=>{
     if(!canChange())return;
-    startSession(new Session('VlasovLab ST2','usb'),'usb');
+    startSession(new Session('LCR-ST2 Miami Nights','usb'),'usb');
   }]]:[]),'',tr('Simulated data'),
   ...Object.entries(examples).map(([k,title])=>[tr(title),'wave',()=>{
     if(!canChange())return;

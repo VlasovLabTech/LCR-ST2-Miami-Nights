@@ -109,10 +109,9 @@ static __attribute__((noinline)) bool guard_ac_complete(Frame *f,AcCapture *ac,u
         ac_watch=(AcWatch){0};
         ac_warning_mv=0;
     }else if(peak){
-        guard_trip(p,delta,guard_mv,peak,r->flags,f);
+        guard_trip(delta,guard_mv,peak);
         valid=false;
     }else{
-        if(warning && !ac_warning_mv)++ac_warnings;
         ac_warning_mv=warning;
     }
     unmask_irq(pm);

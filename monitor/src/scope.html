@@ -39,10 +39,9 @@
    <select id="scopeTrigger" aria-label="Trigger" title="Trigger"></select>
    <button id="scopeApply" disabled>Apply</button>
   </div>
-  <select id="scopeBlock" aria-label="ADC block" hidden><option value="edge">First block</option><option value="last">Last block</option></select>
-  <select id="scopeTime" aria-label="Time axis"><option value="sync">Aligned windows</option><option value="real">Acquisition order</option></select>
+  <select id="scopeTime" aria-label="Time axis"><option value="sync">Overlay</option><option value="real">Acquisition order</option></select>
   <div class="scopeAmplitude">
-   <select id="scopeAxis" aria-label="Amplitude"><option value="raw">ADC codes</option><option value="physical">Volts and amps</option><option value="fit">Fit traces</option><option value="delta">Relative to zero</option></select>
+   <select id="scopeAxis" aria-label="Amplitude"><option value="raw">ADC codes</option><option value="physical" selected>Volts and amps</option><option value="fit">Fit traces</option><option value="delta">Relative to zero</option></select>
    <select id="scopeYScale" hidden aria-label="Scope Y scale" title="Local Y scale · four divisions above and below zero"></select>
   </div>
   <button id="scopeStyle" aria-pressed="false">
@@ -55,12 +54,8 @@
   <button id="scopeZero" title="Use this frame’s averages as zero for matching settings"><i data-icon="target"></i><span>Set zero</span></button>
   <button id="scopeResetZero" class="icon" title="Clear zero" aria-label="Clear zero" hidden><i data-icon="close"></i></button>
   <button id="scopeZoom" hidden><i data-icon="collapse"></i><span>Reset zoom</span></button>
-  <div id="scopeWindows" hidden>
-   <button data-outline="J1" aria-label="J1 trip window" aria-pressed="true">J1</button>
-  </div>
   <div id="j1Tools" hidden>
    <b>J1 ×1</b>
-   <select id="j1Block" aria-label="J1 block" hidden><option value="guard"></option><option value="edge"></option></select>
    <select id="j1Scale" aria-label="J1 vertical scale"></select>
    <button id="j1Zero"><i data-icon="target"></i><span>Zero J1</span></button>
    <button id="j1Clear" class="icon" title="Reset J1 zero" aria-label="Reset J1 zero" hidden><i data-icon="close"></i></button>

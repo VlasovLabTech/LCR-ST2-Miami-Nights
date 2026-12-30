@@ -64,27 +64,27 @@ void scope_wave(const WaveInfo *w,const uint16_t *samples){
 
 void scope_ac(const MeterPlan *p,const HalSample *s,const uint16_t *dac,
               unsigned points,unsigned adc_step,unsigned dac_step,unsigned blocks,
-              const LabFrame *lab,uint32_t guard_info){
+              const LcrFrame *frame_data,uint32_t guard_info){
     // Called even without a USB request. Count actual foreground evaluations
     // separately from the ISR's 1X counter. No extrapolation across dropped data.
-    bool tagged=lab && (guard_info>>24)==0x55;
-    if(tagged && lab->capture){
+    bool tagged=frame_data && (guard_info>>24)==0x55;
+    if(tagged && frame_data->capture){
         ac_windows++;
-        if(lab->capture->result.flags&AC_DETECTED)ac_hits++;
+        if(frame_data->capture->result.flags&AC_DETECTED)ac_hits++;
     }
     if(!ticket || total)return;
-    const unsigned channels=(s->j1 || (lab && J1_LAB==2)) ? 3 : 2;
+    const unsigned channels=(s->j1 || frame_data) ? 3 : 2;
     frame.header=(Header){s->seq,ticks,guard_info,HAL_HZ,adc_step,dac_step,
         400,points,blocks,*p,app_mode(),channels,{0}};
-    if(lab){
+    if(frame_data){
         // Wire order stays U,I[,J1]. B physically runs J1 -> U -> I.
         // For multi-block dwells append the exact estimator blocks after DAC.
         uint8_t *tag=frame.header.reserved;
-        tag[0]='J'; tag[1]=J1_LAB; tag[2]=lab->interval;
-        tag[3]=J1_LAB==2 ? 1 : 0; // CH0 gain
+        tag[0]='J'; tag[1]=SCOPE_J1_LAYOUT; tag[2]=frame_data->interval;
+        tag[3]=1; // CH0 gain
         tag[4]=blocks>1 ? 2 : 1;
         tag[5]=1; // layout version
-        memcpy(frame.data,blocks>1?lab->edge:lab->data,channels*800);
+        memcpy(frame.data,blocks>1?frame_data->edge:frame_data->data,channels*800);
     }else{
         memcpy(frame.data,s->u,800);
         memcpy(frame.data+400,s->i,800);
@@ -92,21 +92,21 @@ void scope_ac(const MeterPlan *p,const HalSample *s,const uint16_t *dac,
     }
     memcpy(frame.data+400*channels,dac,points*2);
     unsigned size=400*channels+points;
-    if(lab && blocks>1){
-        memcpy(frame.data+size,lab->data,channels*800);
+    if(frame_data && blocks>1){
+        memcpy(frame.data+size,frame_data->data,channels*800);
         size+=400*channels;
     }
     // Optional SCP03 keeps the original arrays and the full marker intact.
     // The high-rate frames already contain all quiet samples.
-    unsigned n=(tagged && extended && p->fi<3 && lab->capture) ? 400u:0u;
+    unsigned n=(tagged && extended && p->fi<3 && frame_data->capture) ? 400u:0u;
     unsigned words=size+(n ? 8+16+n : 0);
     seal(words);
     if(tagged && total*CHUNK>=CHUNK+2*size+16){
         uint8_t *extra=(uint8_t *)(frame.data+size);
         memcpy(extra,"T11!",4);
-        memcpy(extra+4,&lab->guard,sizeof lab->guard);
+        memcpy(extra+4,&frame_data->guard,sizeof frame_data->guard);
         if(n){
-            const AcCapture *a=lab->capture;
+            const AcCapture *a=frame_data->capture;
             memcpy(extra+16,"AC11",4);
             uint16_t fields[]={p->fi==2?60:75,n,a->burst.n,a->burst.lo,a->burst.hi,a->result.rms100,
                 a->result.u_rms,a->result.i_rms,a->result.u_error,a->result.i_error};
@@ -116,7 +116,7 @@ void scope_ac(const MeterPlan *p,const HalSample *s,const uint16_t *dac,
             memcpy(extra+48,a->fast,n*2);
         }
         // 8 bytes of padding remain even in the full 100 kHz frame.
-        if(extended && lab->capture && (n || p->fi>=3)){
+        if(extended && frame_data->capture && (n || p->fi>=3)){
             uint8_t *counts=extra+(n ? 48+2*n : 16);
             memcpy(counts,&ac_windows,4);
             memcpy(counts+4,&ac_hits,4);

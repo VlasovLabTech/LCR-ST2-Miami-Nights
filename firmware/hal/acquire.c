@@ -15,7 +15,7 @@ static volatile uint8_t run_state;
 static uint16_t lut[400];
 /* HT/TC delivers 400 samples or a 50-sample slice in slow quiet mode.
    ISR, pending publication and consumer each have their own frame. */
-typedef LabFrame Frame;
+typedef LcrFrame Frame;
 // The DC path does not use AC DMA. Share both the AC frames and their
 // ping-pong buffer with Trend. The start of the union is also the Scope ring.
 static union {
@@ -60,7 +60,6 @@ static const uint16_t limits[5][4]={
 static uint16_t guard_mv,guard_ref16;
 static GuardTrace guard_trace;
 // Volatile counters in SRAM for post-trip inspection, no flash writes.
-static volatile uint32_t ac_warnings,ac_trips;
 #define IRQ11 BIT(11)
 
 static inline void copy_block(uint16_t *dst,const uint16_t *src);
@@ -240,14 +239,14 @@ static bool dc_read(HalSample *s) {
 
 static bool start_ac(void) {
     const Rate *r=&rates[plan.fi];
-    bool wide=J1_LAB==2 && plan.side==LAB_LCR && guard_mv && plan.wave==M_SINE && plan.fi<3;
+    bool wide=plan.side==LCR_PAIRED && guard_mv && plan.wave==M_SINE && plan.fi<3;
     logical_n=0;
     pin(PB,0,0); pin(PB,2,0);
     gpio(PB,0,plan.fi<4 ? OUT : INPUT,plan.fi<4 ? DOWN : FLOATING,0);
     gpio(PB,2,plan.fi<2 ? OUT : INPUT,plan.fi<2 ? DOWN : FLOATING,0);
     pin(PC,14,plan.ref==10000);
     if (!pga(gain(plan.gu)) || !adc_on(false)) return false;
-    if(plan.side==LAB_LCR && guard_mv && !guard_ref16 && !sense_reference(&guard_ref16)){
+    if(plan.side==LCR_PAIRED && guard_mv && !guard_ref16 && !sense_reference(&guard_ref16)){
         stop_clocks();
         guard_latch=DC_REF_ERROR;
         return false;
@@ -279,7 +278,7 @@ static bool start_ac(void) {
     DAC(0)=0x1025;
     ADC(8)=0x10000301;
     writer=channel=blocks=0;
-    interval=plan.side==LAB_LCR ? cadence[plan.fi] : 0;
+    interval=plan.side==LCR_PAIRED ? cadence[plan.fi] : 0;
     remaining=1; // prime with one U/I pair after every plan or battery restart
     frames[0].marked=0;
     bad=false;
@@ -305,7 +304,7 @@ bool hal_plan(const MeterPlan *p) {
     if (!good_gain(p->gu,max) || !good_gain(p->gi,max) ||
         (p->ref!=100 && p->ref!=10000)) return false;
     if (p->wave==M_SINE && p->side==M_AC_J1 && p->fi!=2) return false;
-    if (p->side==LAB_LCR && p->wave!=M_SINE) return false;
+    if (p->side==LCR_PAIRED && p->wave!=M_SINE) return false;
     if (p->wave!=M_SINE && p->wave!=M_DC &&
         (p->fi!=2 || p->gu!=1 || p->gi!=8 || p->ref!=100)) return false;
     plan=*p;
@@ -363,33 +362,18 @@ static void failed(void) {
 
 // ABS stops after J1 alone. For the other decisions the matching pair
 // is already complete and stays in the stopped ADC workspace until MENU.
-static __attribute__((noinline)) void guard_trip(const uint16_t *samples,int32_t delta,unsigned mv,int peak16,unsigned flags,const Frame *pair){
+static __attribute__((noinline)) void guard_trip(int32_t delta,unsigned mv,int peak16){
     stop_clocks();
     ready=NONE;
     run_state=OFF;
     warning_clear();
     unsigned n=plan.fi==4 ? 40 : 200;
-    unsigned len=plan.fi<3 ? QUIET_PRE : n;
-    const uint16_t *pre=samples+(plan.fi<3 ? QUIET_BEGIN-QUIET_PRE : 400-2*n);
-    int32_t sum=0;
-    for(unsigned k=0;k<len;k++)sum+=pre[k];
-    guard_trace.previous=16*sum*(int32_t)(n/len)-(int32_t)guard_ref16*(int32_t)n;
     guard_trace.delta=delta*(int32_t)(n/guard_n());
     guard_trace.mv=mv;
     guard_trace.ref16=guard_ref16;
     guard_trace.fi=plan.fi;
     guard_trace.level=plan.level;
     guard_trace.ac_peak16=peak16;
-    guard_trace.ac_flags=flags;
-    guard_trace.shunt=plan.ref;
-    guard_trace.gu=plan.gu;
-    guard_trace.gi=plan.gi;
-    if(peak16)++ac_trips;
-    guard_trace.stamp=ticks;
-    guard_trace.ac_warnings=ac_warnings;
-    guard_trace.ac_trips=ac_trips;
-    guard_trace.j1=samples;
-    guard_trace.pair=pair;
     __asm volatile("dmb" ::: "memory");
     guard_latch=DC_TRIP;
 }
@@ -399,7 +383,7 @@ static __attribute__((noinline)) void guard_trip(const uint16_t *samples,int32_t
 static __attribute__((noinline)) bool guard_absolute(const uint16_t *samples){
     int32_t delta=guard_delta(samples);
     if(guard_numerator(delta)<=DC_ABSOLUTE_MV*guard_scale())return false;
-    guard_trip(samples,delta,DC_ABSOLUTE_MV,0,0,NULL);
+    guard_trip(delta,DC_ABSOLUTE_MV,0);
     return true;
 }
 
@@ -412,7 +396,7 @@ static __attribute__((noinline)) bool guard_after_pair(Frame *f){
     guard_stats.limit_mv=guard_mv;
     guard_stats.flags=opening ? 1u : 0u;
     if(!opening && guard_numerator(delta)>=guard_mv*guard_scale()){
-        guard_trip(samples,delta,guard_mv,0,0,f);
+        guard_trip(delta,guard_mv,0);
         return false;
     }
     f->guard=guard_stats;
@@ -497,13 +481,13 @@ void DMA1_Channel1_IRQHandler(void) {
         return;
     }
     blocks=0;
-    // A diode publishes on J1. A lab pair publishes on I, even when
+    // A diode publishes on J1. An LCR pair publishes on I, even when
     // the following slot is J1. That slot belongs to the NEXT pair.
     bool diode=needs_j1();
     bool finish=channel==(diode ? 2 : 1);
     bool mark=interval && channel==1 && --remaining==0;
     if(mark)remaining=interval;
-    unsigned next=channel==0 ? 1 : channel==1 && (diode || (J1_LAB==2 && mark)) ? 2 : 0;
+    unsigned next=channel==0 ? 1 : channel==1 && (diode || mark) ? 2 : 0;
     bool ok=true;
     // The J1 pause starts on CH0 x1 in the U configuration. Keep the
     // unguarded and diode switch sequences exactly as before.

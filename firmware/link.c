@@ -75,7 +75,7 @@ static const u8 report_desc[]={
 /* 1209:0001 is shared. In-house testing only. https://pid.codes/1209/0001/ */
 static const u8 device_desc[]={
     18,1,0,2,0,0,0,64,ST2_VID&255,ST2_VID>>8,ST2_PID&255,ST2_PID>>8,
-    ST2_BCD&255,ST2_BCD>>8,0,1,0,1
+    ST2_BCD&255,ST2_BCD>>8,0,1,0,1  /* No manufacturer string. Product is string 1. */
 };
 static const u8 config_desc[]={
     9,2,34,0,1,1,0,0xc0,50,
@@ -83,9 +83,12 @@ static const u8 config_desc[]={
     9,0x21,0x11,1,0,1,0x22,sizeof(report_desc),0,
     7,5,0x81,3,64,0,2
 };
-static const u8 product[]={
-    28,3,'V',0,'l',0,'a',0,'s',0,'o',0,'v',0,'L',0,'a',0,'b',0,' ',0,'S',0,'T',0,'2',0
-};
+// UTF-16LE on this target. Replace the terminator with the two-byte header.
+#define USB_TEXT(name, text) \
+    static const struct { u8 bytes, type; uint16_t chars[sizeof(text)/2-1]; } \
+        name={sizeof(text),3,text}; \
+    _Static_assert(sizeof(name)==sizeof(text) && sizeof(name)<64,"EP0 string size")
+USB_TEXT(product, u"LCR-ST2 Miami Nights");
 static const u8 lang[]={4,3,9,4};
 static void fields(volatile u32 *r,unsigned shift,u32 mask,u32 bits){
     *r=(*r & ~(mask<<shift))|((bits&mask)<<shift);
@@ -248,7 +251,7 @@ static void usb_control(u32 a,u32 b){
     if(k==0x0680 && v==0x100){ptr=device_desc;n=sizeof(device_desc);}
     else if(k==0x0680 && v==0x200){ptr=config_desc;n=sizeof(config_desc);}
     else if(k==0x0680 && v==0x300){ptr=lang;n=sizeof(lang);}
-    else if(k==0x0680 && v==0x301){ptr=product;n=sizeof(product);}
+    else if(k==0x0680 && v==0x301){ptr=(const u8 *)&product;n=sizeof(product);}
     else if(k==0x0681 && v==0x2100 && !index){ptr=config_desc+18;n=9;}
     else if(k==0x0681 && v==0x2200 && !index){ptr=report_desc;n=sizeof(report_desc);}
     else if(k==0x0500 && v<=127 && !index){

@@ -1,5 +1,5 @@
 #include "app.h"
-#include "assets/mn_sounds.h"
+#include "mn_sounds.h"
 
 /* Refer only to the selected scores. Never convert a divider to rounded Hz. */
 typedef struct { const MnTone *notes; uint8_t count; } Score;

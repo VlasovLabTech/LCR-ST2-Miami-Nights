@@ -191,7 +191,7 @@ function drawControls(s,r) {
   $('connect').classList.toggle('connected',live&&!shared);
   const usbLabel=scopeDemo?tr('Demo modes'):shared?tr('Session markers'):state.opening?tr('Connecting…'):live?tr('Disconnect USB'):knownDevice?tr('Reconnect'):tr('Connect USB');
   html('connect',icon(scopeDemo?'down':shared?'mark':'usb')+'<span>'+usbLabel+'</span>');
-  $('connect').title=knownDevice&&!live?tr('Reconnect VlasovLab ST2'):usbLabel;
+  $('connect').title=knownDevice&&!live?tr('Reconnect LCR-ST2 Miami Nights'):usbLabel;
   $('connect').setAttribute('aria-label',$('connect').title);
   const source=demo?tr('Demo'):shared?'AI Mode':live?'USB':file?s.origin==='demo'?tr('Demo · saved'):s.origin==='ai'?'AI Mode':tr('Archive'):tr('Offline');
   html('source','<span class="chip '+(live&&!state.stale?'live':demo?'':'file')+'">'+dot+source+'</span><span class="title">'+esc(s.title)+'</span>'+icon('down'));
@@ -204,8 +204,8 @@ function drawControls(s,r) {
   const rail=r?.battery_mV?(r.battery_mV/1000).toFixed(2).replace('.',decimal())+tr(' V'):'—';
   $('power').lastElementChild.textContent=r?.external?(r.charging?tr('CHG'):tr('Ext.')):rail;
   $('power').title=r?.external?
-    (r.charging?tr('Charging battery'):tr('External power, charge complete'))+' · PA0 ×2 ≈ '+rail:
-    tr('Battery estimate from PA0');
+    (r.charging?tr('Charging battery'):tr('External power, charge complete'))+' · ≈ '+rail:
+    tr('Estimated battery voltage');
   $('record').disabled=!recording && ((!demo&&!live) || !s.last || state.inCal || state.stale);
   $('record').classList.toggle('active',recording);
   const rec=state.rec;
@@ -226,7 +226,7 @@ function drawControls(s,r) {
     show('speed',file||state.type==='closed');
   }
   for(const k of ['pause','mark','export','save']) $(k).disabled=!r;
-  txt('footerText',s.origin==='demo'?tr('Simulated data'):shared?'AI Mode':live?'USB HID · ST2B':file?tr('Recording playback'):tr('Device disconnected'));
+  txt('footerText',s.origin==='demo'?tr('Simulated data'):shared?'AI Mode':live?'USB':file?tr('Recording playback'):tr('Device disconnected'));
 }
 
 function sweepAt(s,r) {
@@ -307,45 +307,15 @@ function drawJournal(s,r) {
   txt('range',(start+1)+'–'+end+tr(' of ')+total);
   $('newer').disabled=!start;$('older').disabled=end===total;$('firstPage').disabled=!start;
 }
-function drawDiagnostics(s,r) {
-  const shared=state.type==='shared',live=state.type==='usb',demo=s.origin==='demo';
-  const d=live && state.diag?.diag_ms!=null && state.focus==null?state.diag:r||{};
-  $('feature').disabled=!live || !!state.rec || state.pending || Date.now()-state.lastFeature<3200;
-  txt('diagSource',demo?tr('Simulated data'):shared?'AI Mode':live?'VlasovLab ST2 · USB HID':tr('Session data'));
-  txt('diagInfo',shared?tr('Live diagnostics from the AI recorder.'):state.featureMessage?.() || (live?tr('Read the ADC window and three motion axes once. Diagnostics update automatically during recording.'):tr('Showing data from the selected packet. Connect the meter for live data.')));
-  const opt=x=>x==null?'—':x?tr('Yes'):tr('No');
-  const adc=(k)=>d[k+'_min']==null?'—':d[k+'_min']+' … '+d[k+'_max']+(d['clip_'+k]?' · '+tr('ADC clip'):'');
-  const groups=[
-    [tr('USB and power'),[
-      [tr('Packet'),r?.seq],[tr('Device time'),r?clock(r.ms,3,true):'—'],[tr('Session packets'),s.rows.length],
-      [tr('Receive errors'),live?state.errors:'—'],[tr('Supply · PA0 ×2'),r?.battery_mV?quantity(r.battery_mV/1000,'V'):'—'],
-      [tr('External power'),opt(r?.external)],[tr('Charging'),opt(r?.charging)],[tr('USB host'),opt(r?.usb_host)],[tr('Sleep'),opt(r?.sleep)],[tr('Display off'),opt(r?.screen_off)]
-    ]],
-    [tr('Measurement'),[
-      [tr('Page'),r?.page],[tr('Selected / detected'),r?r.mode+' / '+r.detected:'—'],[tr('Status'),r?statusOf(r):'—'],[tr('Count'),r?.count],
-      ...(r?.guard_mV?[[tr('External voltage'),number(r.guard_c,5)+' '+tr('mV')],[tr('Threshold'),r.guard_mV+' '+tr('mV')],['PA2',number(r.guard_ref,6)]]:[]),
-      [r?.page==='CONTACT'?tr('Baseline'):tr('Meter minimum'),shortNum(r?.minimum,r?.unit)],[tr('Meter maximum'),shortNum(r?.maximum,r?.unit)],
-      ['ZERO',opt(r?.zero)],[tr('Tips on right'),opt(r?.tips_right)],[tr('Reverse'),r?.reverse],[tr('Flags'),r?.flags?.replaceAll('|',' · ')],
-      ...(r?.page==='TREND'?[[tr('Cursor'),quantity(r.cursor_ms,'ms')],[tr('Time since event'),quantity(r.trigger_age_ms,'ms')]]:[])
-    ]],
-    [tr('Signal path and motion'),[
-      [tr('Diagnostics'),finite(d.diag_ms)?clock(d.diag_ms,3,true):'—'],[tr('ADC window'),finite(d.adc_ms)?clock(d.adc_ms,3,true):'—'],
-      [tr('Window mode'),d.adc_mode?[d.adc_mode,shortNum(d.adc_Hz,'Hz'),shortNum(d.adc_level_V,'V')].join(' · '):'—'],
-      [tr('Reference'),shortNum(d.range_ohm,'ohm')],[tr('U / I gain'),d.gain_U!=null?'×'+d.gain_U+' / ×'+d.gain_I:'—'],
-      [tr('U codes'),adc('U')],[tr('I codes'),adc('I')],[tr('Missed'),d.missed],[tr('Retries'),d.range_retries],
-      [tr('LCD errors'),d.lcd_errors===31?'31+':d.lcd_errors],
-      [tr('Sensor'),d.accel_addr],['X / Y / Z',d.accel_valid?[d.accel_x,d.accel_y,d.accel_z].join(' / '):'—']
-    ]]
-  ];
-  html('system',groups.map(([label,fields])=>'<section><h3>'+label+'</h3><dl>'+pairs(fields)+'</dl></section>').join(''));
+function drawCalibration() {
   const rx=state.rx;
-  txt('calState',rx.done?'CRC-32 · 2/2':rx.progress+tr(' / 76 · Errors ')+rx.errors);
+  txt('calState',rx.done?tr('Transfer complete'):rx.progress?Math.floor(rx.progress*100/76)+'%':tr('Waiting for CAL TX'));
   show('calActions',!!rx.done);
   if(rx.done) {
     const {matches,tables}=rx.done;
     const match=[tr('neither table'),tr('the backup table'),tr('the working table'),tr('both tables')][+matches[0]+2*matches[1]];
     let diff=0;
     for(let i=0;i<968;i+=4) if(tables[0].subarray(i,i+4).some((b,j)=>b!==tables[1][i+j])) diff++;
-    txt('calInfo',tr('RAM matches ')+match+tr('. Entries that differ — ')+diff+tr(' of 242.'));
+    txt('calInfo',tr('Active calibration matches ')+match+tr('. Entries that differ — ')+diff+tr(' of 242.'));
   }
 }

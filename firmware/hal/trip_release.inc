@@ -1,4 +1,4 @@
-// T8. The marked frame is acquired in physical order J1 -> U -> I.
+// The marked frame is acquired in physical order J1 -> U -> I.
 // Run once, at the end of I. All three arrays belong to this writer.
 // No reuse of an earlier pair or history of contact, time or J1 slope.
 
@@ -42,7 +42,7 @@ static bool opening_pair(const Frame *f){
     GuardAC i=trip_ac(f->data[1]);
     bool hf=plan.fi==4;
     uint64_t ceiling=18*(hf ? 2+2*drive : 2+(drive+4)/5)*plan.gi;
-    // T8: +25% on the AC current amplitude only, across all profiles.
+    // +25% on the AC current amplitude only, across all profiles.
     // Compare 16 * measured power against 25 * the old squared limit.
     // Preserve fractional codes and reject equality and ADC saturation.
     if(i.low<=16 || i.high>=4079 || 16ull*i.tone>=25ull*ceiling*ceiling)return false;

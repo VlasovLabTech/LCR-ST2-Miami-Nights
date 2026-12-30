@@ -6,7 +6,7 @@
 
 #define HAL_HZ 144000000u
 // HAL-only tag, never part of the estimator plan or saved settings.
-enum { LAB_LCR=3 };
+enum { LCR_PAIRED=3 };
 enum { HAL_PREV=1, HAL_NEXT=2, HAL_CENTER=4, HAL_HOLD=8, HAL_MENU=16 };
 bool hal_init(void); // before SysTick, with IRQs masked
 void hal_feed(void); // inherited watchdog
@@ -55,15 +55,9 @@ typedef struct {
     int32_t delta; // J1 minus PA2, scaled by 16 * samples per cycle
     uint16_t ref16,mv;
     uint8_t fi,level;
-    int32_t previous; // preceding quiet segment
     int32_t ac_peak16; // signed supported peak in 1/16 code units, zero for ABS/1X
-    uint16_t shunt;
-    uint8_t gu,gi;
-    uint32_t ac_flags;
-    uint32_t stamp,ac_warnings,ac_trips;
-    const uint16_t *j1; // frozen DMA copy until acknowledge
-    const void *pair; // matching LabFrame for 1X/AC, NULL for ABS
 } GuardTrace;
+_Static_assert(sizeof(GuardTrace)==16,"trip display state");
 const GuardTrace *hal_guard_trace(void); // immutable from trip until MENU
 void hal_guard_ack(void); // explicit return to HOME only
 uint32_t hal_misses(void);
