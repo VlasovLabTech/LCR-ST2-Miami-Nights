@@ -4,7 +4,9 @@
 
 Alternative firmware for the **FNIRSI LCR-ST2** measuring tweezers and an offline USB monitor for the desktop. We worked on steadier readings at low inductance, extended the diode test range and added a voltage history you can read right on the meter.
 
-> **1.10.0 RC3 · Private bench tests only.** This is an independent VlasovLab pre-release. The included BIN rebuilds byte for byte with the toolchain below. Hardware validation of this build is pending. Read the [limits](#limits) before flashing.
+> **1.10.0 RC3 · Private bench tests only.** This is an independent VlasovLab pre-release. The included BIN rebuilds byte for byte with the toolchain below. Hardware testing is in progress. Read the [limits](#limits) before flashing.
+>
+> **USB and external voltage.** With USB connected to a computer, readings can be distorted. EXT VOLT GUARD missed a warning during a reverse-polarity test. The cutoff itself was not tested in that case. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components.
 
 | Main menu | Low inductance |
 |:---:|:---:|
