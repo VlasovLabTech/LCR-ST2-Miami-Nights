@@ -38,7 +38,14 @@ Save HTML files with the **.html** extension. Keep both guide files in the same 
 2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **LCR-ST2 Miami Nights**. Windows uses the built-in HID driver. Check that the Demo badge changes to USB. The monitor also recognizes the previous **VlasovLab ST2** device name.
 3. Start recording, press **M** to mark an event and export the session as CSV. Save scope frames separately in Scope. Use **F1** for shortcuts.
 
+Chapters 13–15 of the [guide](docs/LCR-ST2-Miami-Nights-EN.pdf) show how to select channels, compare two points with cursors, record a session and replay it.
+
 ## Installing 2.1
+
+Our LCR-ST2 shipped with firmware 1.4.0 and ran both 1.5.5 and our firmware. We do not know whether multiple hardware revisions exist or how to identify them. The firmware version alone cannot establish compatibility.
+
+> [!CAUTION]
+> **Install at your own risk.** We left the original bootloader intact and successfully restored the stock firmware on our unit. We cannot guarantee installation, correct operation or recovery on another meter.
 
 We reproduced the BIN from the published source and tested the 2.1 image in emulation. Hardware checks covered the preceding RC3. In a reverse-polarity test with USB connected, we observed a missed warning. The test did not reach the cutoff threshold. See [limits](#limits) before flashing.
 
@@ -46,7 +53,7 @@ We reproduced the BIN from the published source and tested the 2.1 image in emul
 
 Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST2V21.sha256), for example with `Get-FileHash .\ST2V21.BIN -Algorithm SHA256` in PowerShell.
 
-Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST2V21.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 2 of the guide.
+Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST2V21.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 1 of the guide.
 
 ## On the meter
 
@@ -59,7 +66,7 @@ Switch off and unplug the meter. Hold the wheel center and press power. When the
 
 - Disconnect power and fully discharge capacitors before testing components. **EXT VOLT GUARD** can stop excitation in AUTO, R, L and C. A red **!** with a DC or RMS reading warns of external voltage. If the **EXT VOLTAGE** screen appears, remove the tips and press **MENU**. The tips stay electrically connected until you remove them.
 - For voltage measurements only, respect the **±30 V** input limit including peaks. Never probe mains. See the [meter manual](https://storage.eleshop.eu/files/FnirsiLCR-ST2usermanual.pdf). USB can change high-resistance and small-capacitance readings. Repeat without the cable.
-- **SCOPE is experimental.** The 10 Hz demo is simulated. Waveforms from the meter may be distorted. Up to 4 million samples per second describes sampling speed. Input bandwidth is unverified. Check critical signals with a separate oscilloscope.
+- **SCOPE is experimental.** In our tests, the meter distorted the generator waveform at some frequencies. Use it for a rough estimate of shape, frequency and amplitude. The 10 Hz demo is simulated. A sampling rate of up to 4 million samples per second does not establish input bandwidth. For precise measurements, use an oscilloscope.
 - This build uses the [shared test USB identifier 1209:0001](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID. For deployment use an assigned VID/PID in the firmware and in `hidFilter` in [app.js](monitor/src/app.js), then rebuild both.
 
 ## Build from source
