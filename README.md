@@ -67,4 +67,8 @@ The [firmware builder](firmware/build.py) compares independent builds and writes
 
 [Report an issue](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/issues) with your firmware version, relevant settings and steps to reproduce. Keep personal information out of public reports.
 
-Third-party font notices are included in [monitor/src/fonts](monitor/src/fonts) and the bundled files. No project-wide license has been selected yet.
+## License
+
+The firmware and desktop monitor are available under the [MIT License](LICENSE). Third-party fonts retain their own licenses. See [monitor/src/fonts](monitor/src/fonts) for the notices included in the bundled files.
+
+The [test USB ID 1209:0001](https://pid.codes/1209/0001/) is shared and reserved for private testing. The software license does not grant rights to that identifier.
