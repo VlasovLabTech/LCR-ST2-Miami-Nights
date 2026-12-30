@@ -1,18 +1,15 @@
-# LCR-ST2 · Miami Nights
+# LCR-ST2 · Miami Nights 2.1
+
+[Release 2.1](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/tag/v2.1) · [Downloads](#downloads) · [User guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [Russian version](README.ru.md)
+
+[VlasovLab](https://vlasovlab.ru/en/) firmware for the **FNIRSI LCR-ST2** smart tweezers with an offline desktop monitor. Miami Nights 2.1 stabilizes low-inductance readings, extends the diode test range and plots voltage over time on the meter. Connect via USB to record measurements and export CSV files.
 
 > [!WARNING]
 > **USB in 2.1 is for private testing only.** This build uses the [shared test ID `1209:0001`](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID.
 > VlasovLabTech has [requested a dedicated PID in #1527](https://github.com/pidcodes/pidcodes.github.com/pull/1527). At release time, `1209:5A21` is pending and is not used in this build.
 
-[На русском](README.ru.md) · [VlasovLab](https://vlasovlab.ru/en/) · [User guide](docs/LCR-ST2-Miami-Nights-EN.pdf)
-
-Alternative firmware for the **FNIRSI LCR-ST2** measuring tweezers and an offline USB monitor for the desktop. We worked on steadier readings at low inductance, extended the diode test range and added a voltage history you can read right on the meter.
-
-> **Testing for 2.1.** The binary rebuilds from source. Hardware checks covered the preceding RC3. The final image with its new USB name was checked in emulation. Read the [limits](#limits) before flashing.
->
-> **USB and external voltage.** With USB connected to a computer, readings can be distorted. EXT VOLT GUARD missed a warning during a reverse-polarity test. The cutoff itself was not tested in that case. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components.
-
-Windows uses its built-in HID driver. Use this release of the monitor and select **LCR-ST2 Miami Nights**. The monitor also recognizes the earlier **VlasovLab ST2** name. Some pulsed signals may go undetected even on battery power. RESET keeps FACTORY, WORKING and built-in corrections but clears USER. CAL TX in Calibration exports FACTORY and WORKING only.
+> [!CAUTION]
+> **Disconnect power and fully discharge capacitors before testing components.** USB can affect readings and suppress voltage warnings. Some pulses may go undetected even on battery power. Do not rely on automatic cutoff.
 
 | Main menu | Low inductance |
 |:---:|:---:|
@@ -26,21 +23,26 @@ These LCD examples illustrate the controls. The number of digits on screen does 
 
 | File | Purpose |
 | --- | --- |
-| [ST2V21.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/firmware/bin/ST2V21.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
-| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Download and open locally. Includes Monitor and Scope, English and Russian. |
-| [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
-| [Русская инструкция](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide.html) | Руководство пользователя на русском. |
+| [Full package · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/download/v2.1/LCR-ST2-Miami-Nights-2.1.zip) | Firmware, source code, desktop monitor, Windows launcher and both guides. |
+| [ST2V21.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/download/v2.1/ST2V21.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
+| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/download/v2.1/ST2-Monitor.html) | Download and open locally. Includes Monitor and Scope, English and Russian. |
+| [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/download/v2.1/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
+| [Russian guide](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/releases/download/v2.1/ST2-Miami-Nights-Guide.html) | The same instructions in Russian. |
 | [SHA256SUMS](SHA256SUMS) | Checksums for the BIN, monitor and guides. |
 
 Save HTML files with the **.html** extension. Keep both guide files in the same folder to switch languages offline. Each contains its own PDF. The optional [Windows launcher](monitor/ST2-Monitor.cmd) goes next to the monitor HTML file.
 
-## Try it on your desk
+## Connect the meter
 
 1. Open the monitor in desktop Chrome or Edge. Try the simulated readings before connecting a meter. Press **S** to see a generated 10 Hz sine wave.
-2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **LCR-ST2 Miami Nights**. Check that the Demo badge changes to USB.
+2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **LCR-ST2 Miami Nights**. Windows uses the built-in HID driver. Check that the Demo badge changes to USB. The monitor also recognizes the previous **VlasovLab ST2** device name.
 3. Start recording, press **M** to mark an event and export the session as CSV. Save scope frames separately in Scope. Use **F1** for shortcuts.
 
 ## Installing 2.1
+
+We reproduced the BIN from the published source and tested the 2.1 image in emulation. Hardware checks covered the preceding RC3. In a reverse-polarity test with USB connected, we observed a missed warning. The test did not reach the cutoff threshold. See [limits](#limits) before flashing.
+
+**RESET** clears USER calibration. FACTORY, WORKING and built-in corrections are preserved. **CAL TX** exports FACTORY and WORKING only.
 
 Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST2V21.sha256), for example with `Get-FileHash .\ST2V21.BIN -Algorithm SHA256` in PowerShell.
 
@@ -55,9 +57,9 @@ Switch off and unplug the meter. Hold the wheel center and press power. When the
 
 ## Limits
 
-- Disconnect power and fully discharge capacitors before testing components. **EXT VOLT GUARD** can stop excitation in AUTO, R, L and C. The tips remain connected. If warned, remove the tips, check for external voltage and return with MENU.
+- Disconnect power and fully discharge capacitors before testing components. **EXT VOLT GUARD** can stop excitation in AUTO, R, L and C. A red **!** with a DC or RMS reading warns of external voltage. If the **EXT VOLTAGE** screen appears, remove the tips and press **MENU**. The tips stay electrically connected until you remove them.
 - For voltage measurements only, respect the **±30 V** input limit including peaks. Never probe mains. See the [meter manual](https://storage.eleshop.eu/files/FnirsiLCR-ST2usermanual.pdf). USB can change high-resistance and small-capacitance readings. Repeat without the cable.
-- **SCOPE is experimental.** The waveform may be distorted. Up to 4 million samples per second describes sampling speed. Input bandwidth is unverified. Check critical signals with a separate oscilloscope.
+- **SCOPE is experimental.** The 10 Hz demo is simulated. Waveforms from the meter may be distorted. Up to 4 million samples per second describes sampling speed. Input bandwidth is unverified. Check critical signals with a separate oscilloscope.
 - This build uses the [shared test USB identifier 1209:0001](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID. For deployment use an assigned VID/PID in the firmware and in `hidFilter` in [app.js](monitor/src/app.js), then rebuild both.
 
 ## Build from source
