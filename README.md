@@ -26,13 +26,13 @@ These LCD examples illustrate the controls. The number of digits on screen does 
 - In **D** mode, a confirmed tap sounds at 3 kHz for at least 36 ms. A sustained contact produces a continuous tone. A new contact can sound immediately. If confirmations stop, the tone expires 90 ms after the last one.
 - After half a second of contact, a 20 ms break interrupted the tone in 30 of 30 ARM emulation runs, compared with 0 of 30 for stock 1.5.5. Both missed 10 ms breaks. These are timer outputs. Version 2.1.1 has not been tested on hardware yet.
 
-The bundled guides describe version 2.1. Use **ST2V211.BIN** for 2.1.1.
+The [2.1.1 user guide](docs/LCR-ST2-Miami-Nights-EN.pdf) shows how to read **EST 1 mA**, **IF** and **IR** in chapter 5. Chapter 6 covers the continuity tone in **D** and recording intermittent breaks in **CONTACT**.
 
 ## Downloads
 
 | File | Purpose |
 | --- | --- |
-| [Full package · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/archive/refs/tags/v2.1.1.zip) | Firmware, source code, desktop monitor, Windows launcher and both guides. |
+| [Full package · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/archive/refs/heads/main.zip) | Current firmware, source code, desktop monitor, Windows launcher and both updated guides. |
 | [ST2V211.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.1/firmware/bin/ST2V211.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
 | [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.1/monitor/ST2-Monitor.html) | Download and open locally. Includes Monitor and Scope, English and Russian. |
 | [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
@@ -47,7 +47,7 @@ Save HTML files with the **.html** extension. Keep both guide files in the same 
 2. On compatible firmware turn on **SETTINGS → USB DATA**, open a measurement and release **HOLD**. Connect a USB data cable, choose **Connect USB** and select **LCR-ST2 Miami Nights**. Windows uses the built-in HID driver. Check that the Demo badge changes to USB. The monitor also recognizes the previous **VlasovLab ST2** device name.
 3. Start recording, press **M** to mark an event and export the session as CSV. Save scope frames separately in Scope. Use **F1** for shortcuts.
 
-Chapters 13–15 of the [guide](docs/LCR-ST2-Miami-Nights-EN.pdf) show how to select channels, compare two points with cursors, record a session and replay it.
+Chapters 14–16 of the [guide](docs/LCR-ST2-Miami-Nights-EN.pdf) show how to select channels, compare two points with cursors, record a session and replay it.
 
 ## Installing 2.1.1
 
