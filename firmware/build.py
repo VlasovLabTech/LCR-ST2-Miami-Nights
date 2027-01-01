@@ -25,10 +25,10 @@ def make(out,vid,pid):
             obj=out/(folder.strip('.')+'_'+src.stem+'.o')
             run('gcc',*flags,'-c',src,'-o',obj)
             objects.append(obj)
-    elf=out/'ST2V21.elf'
-    binary=out/'ST2V21.BIN'
+    elf=out/'ST2V211.elf'
+    binary=out/'ST2V211.BIN'
     run('gcc',*flags,'-nostartfiles','--specs=nano.specs','--specs=nosys.specs',
-        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST2V21.map',
+        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST2V211.map',
         *objects,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf)
     run('objcopy','-O','binary','--gap-fill=0xff',elf,binary)
     raw=binary.read_bytes()
@@ -44,19 +44,19 @@ def make(out,vid,pid):
     assert not any(n in nm for n in ('pvPortMalloc','xTaskCreate','vTaskDelay','_sbrk','_malloc_r'))
     digest=hashlib.sha256(raw).hexdigest()
     constants={t[1]:int(t[2]) for line in Path('version.h').read_text().splitlines()
-               if len(t:=line.split())==3 and t[1] in ('ST2_MAJOR','ST2_MINOR')}
-    version='{ST2_MAJOR}.{ST2_MINOR}'.format(**constants)
+               if len(t:=line.split())==3 and t[1] in ('ST2_MAJOR','ST2_MINOR','ST2_PATCH')}
+    version='{ST2_MAJOR}.{ST2_MINOR}.{ST2_PATCH}'.format(**constants)
     revision=next(int(s.split()[2],0) for s in Path('version.h').read_text().splitlines() if s.startswith('#define ST2_BCD '))
     assert version.upper().encode()+b'\0' in raw
     badge=version
-    assert revision==int('{ST2_MAJOR:02}{ST2_MINOR}0'.format(**constants),16)
+    assert revision==int('{ST2_MAJOR:02}{ST2_MINOR}{ST2_PATCH}'.format(**constants),16)
     assert ('V'+badge).encode()+b'\0' in raw
     info=dict(version=version,lab='B',protocol='SCP03',badge='V'+badge,usb_release=f'{revision:04x}',compiler=run('gcc','--version').splitlines()[0],
         usb=f'{vid:04x}:{pid:04x}',sha256=digest,bytes=len(raw),flash_free=220*1024-len(raw),
         ram_static=sym['_end']-0x20000000,stack_space=sym['_stack']-sym['_end'],
         reset=hex(vec[1]),app_base='0x08008000',settings=['0x0803f000','0x0803f800'])
     (out/'manifest.json').write_text(json.dumps(info,indent=2)+'\n',encoding='ascii')
-    (out/'ST2V21.sha256').write_text(digest+'  ST2V21.BIN\n',encoding='ascii')
+    (out/'ST2V211.sha256').write_text(digest+'  ST2V211.BIN\n',encoding='ascii')
     print(run('size',elf))
     print(json.dumps(info,indent=2))
     return raw

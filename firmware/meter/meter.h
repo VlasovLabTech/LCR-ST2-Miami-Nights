@@ -41,7 +41,8 @@ MeterWindow meter_window(void);
 uint32_t meter_recoveries(void);
 typedef struct {
     uint8_t mode,status,reverse,vl_reason; /* internally distinguish range from bad data */
-    uint16_t flags,reserved2;
+    uint16_t flags;
+    uint8_t if_shortfall, projected; /* D only. Actual IF stays in ifwd. */
     float value,raw;         /* SI, filtered and pre-filter, V signed */
     float r,c,l,z,x,d,q,theta; /* selected model R/C/L, |Z|, signed Xs, degrees */
     float ifwd,irev,vrev;    /* A, A, V; 0 if unavailable */

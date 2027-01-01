@@ -72,7 +72,7 @@ static struct {
     const u16 *u,*i,*j;
     uint32_t tick,iv_time;
     u16 start_ms,diode_result;
-    uint8_t npairs,tone,valid,pol;
+    uint8_t npairs,tone,valid,pol,projected;
     float iv_mean;
     struct {
         unsigned since,lockAt,recent;
@@ -90,6 +90,7 @@ static struct {
 #define U d.u
 #define I d.i
 #define J20 d.j
+#include "vf_fit.inc"
 #include "diode.inc"
 #undef U
 #undef I
@@ -124,6 +125,7 @@ void meter_dac(const MeterPlan *p,uint16_t out[400]){
 }
 
 static void pulse(unsigned req,int probe){
+    vf_reset();
     RANGE30=probe || req==FULL31?0:(req&WIDE_REQUEST)?WIDE31:NARROW31;
     S31.amp=req&4095;
     if(!RANGE30){
@@ -215,13 +217,28 @@ static const MeterResult *diode(const u16 *u,const u16 *i,const u16 *j1,uint32_t
         r->uncal=(q&2047)*.001f;
         r->value=r->raw=((q&2047)-trim)*.001f;
         r->ifwd=(state==CROSS31?(S31.pick==USE800?800:1000):ua27(d.point.i))*1e-6f;
+        /* A selected 800 uA crossing already required a valid 1 mA bracket.
+           Only flag a measured crest below the lower edge of the servo band. */
+        r->if_shortfall=state!=CROSS31 && d.point.i<GOAL31-BAND31;
+        /* Never delay an indication or change the DAC to build a fit.
+           Preserve the real IF, raw and uncal. Only the displayed Vf
+           and its tagged result in ST2B refer to the 1 mA projection. */
+        if(r->if_shortfall && !RANGE30 && state==D_VF && vf.peak>=VF_MIN_PEAK_UA){
+            unsigned mv=vf_fit();
+            if(mv){
+                r->projected=1;
+                r->flags|=M_EST;
+                r->value=(mv-trim_1ma(mv))*.001f;
+            }
+        }
         if(RANGE30==WIDE31 && d.v.ir30){
             r->irev=d.v.ir30*1e-6f;
             r->vrev=d.v.vr30*.001f;
         }
         if(trim)r->flags|=M_EST;
-        if(state==D_WEAK || (state!=CROSS31 && !RANGE30 && (q&2047)>620 && d.point.i<I800))r->flags|=M_LOW;
-        if(!d.valid || d.pol!=r->reverse)r->flags|=M_NEW;
+        if(!r->projected && (state==D_WEAK || (r->if_shortfall && d.point.i<I800)))r->flags|=M_LOW;
+        if(!d.valid || d.pol!=r->reverse || d.projected!=r->projected)r->flags|=M_NEW;
+        d.projected=r->projected;
         d.valid=1;d.pol=r->reverse;
     }else if(state==D_OL || state==D_LIMIT){
         d.valid=0;

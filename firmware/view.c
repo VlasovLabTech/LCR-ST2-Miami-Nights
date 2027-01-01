@@ -252,19 +252,38 @@ static void sweep(UiView *v){
 }
 static void diode(UiView *v){
     const MeterResult *p=&a.live;
-    put(v->label[0],"IF");put(v->label[1],"IR");
+    put(v->label[0],"IF");
     if(!valid_result())return;
-    put(v->status,p->status==M_MEM?"MEM":p->status==M_ADJ?"ADJ":
-        p->flags&M_LOW?"LOW":p->flags&M_SBD?"SBD":"");
+    /* Keep a low IF readable in both phases. HOLD retains a steady color. */
+    v->if_alert=p->status==M_OK && (p->flags&M_LOW) && !p->projected &&
+                p->if_shortfall && p->ifwd>0 &&
+                (v->held || ticks%1000u<600u);
+    if(p->status==M_ADJ){
+        put(v->status,"");
+        put(v->field[0],"WAIT");
+        return;
+    }
+    put(v->status,p->projected?"EST":
+        (p->flags&M_LOW)?"LOW":p->flags&M_SBD?"SBD":"");
     if(fabsf(p->ifwd-.001f)<.5e-6f)put(v->field[0],"1 mA");
     else if(p->ifwd>0){
-        decimal(v->field[0],p->ifwd*1e6f,0,false);append(v->field[0]," µA");
+        bool recovered=p->status==M_MEM;
+        if(recovered)v->field[0][0]='~';
+        decimal(v->field[0]+recovered,p->ifwd*1e6f,0,false);
+        append(v->field[0],recovered?"µA":" µA");
     }
-    if(p->irev>0 && p->vrev>0){
-        char tmp[12];
-        decimal(tmp,p->irev*1e6f,0,false);
-        put(v->field[1],"~");append(v->field[1],tmp);append(v->field[1],"µA@");
-        decimal(tmp,p->vrev*1000,0,false);append(v->field[1],tmp);append(v->field[1],"mV");
+    /* IR and VR are one measurement. Omit the pair rather than clipping
+       an out-of-range value to three digits or reporting a spurious zero. */
+    if(p->projected){
+        put(v->field[1],"EST 1 mA");
+        return;
+    }
+    float ir=p->irev*1e6f, vr=p->vrev*1000.f;
+    if(ir>=.5f && ir<999.5f && vr>=.5f && vr<9999.5f){
+        put(v->label[1],"IR");
+        v->field[1][0]='~';
+        decimal(v->field[1]+1,ir,0,false);append(v->field[1],"µA");
+        decimal(v->vr,vr,0,false);append(v->vr,"mV");
     }
 }
 static void sorting(UiView *v){
@@ -417,9 +436,10 @@ void app_view(UiView *v){
         if(v->status[0]){append(tag," ");append(tag,v->status);}
         put(v->status,tag);
     }
-    put(v->field[0],"--");put(v->field[1],"--");
-    if(mode==M_D)diode(v);
-    else if(mode==M_V){
+    put(v->field[0],"--");
+    if(mode==M_D){diode(v);return;}
+    put(v->field[1],"--");
+    if(mode==M_V){
         put(v->label[0],"MAX");put(v->label[1],"MIN");
         if(a.n){phys(v->field[0],a.max,M_V);phys(v->field[1],a.min,M_V);}
     }else if(a.page==UI_SORT)sorting(v);

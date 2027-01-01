@@ -112,6 +112,7 @@ void meter_busy(uint32_t ms){
     // of whether the output filter can bridge one short gap.
     m.range_count=m.overload=0;
     if(m.mode==M_D){
+        vf_reset();
         if(ms-m.last>=250 || m.busy)diode_start();
         else m.busy=1;
     }else if(m.busy || ms-m.last>=250)reset_filter();

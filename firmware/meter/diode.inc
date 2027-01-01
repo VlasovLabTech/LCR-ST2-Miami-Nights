@@ -57,6 +57,28 @@ static unsigned reduced30(unsigned lo,unsigned hi,unsigned klo,unsigned khi,
     return ((unsigned)i<<16)|((i<48 || v<33?D_WEAK:D_VF)<<12)|
            ((sign<0)<<11)|(unsigned)v;
 }
+/* Early audio only, never a resistance measurement. At full drive there
+   are two 200-sample periods in I. Require four alternating rail pulses,
+   at least two matching samples per lobe, and exclude mux settling.
+   The independent small probe and the transition to R stay unchanged. */
+static bool repeated_short(void){
+    /* A contact may close part-way through U. Use the complete last
+       period, closest in time to I. Ignore the initial baseline step. */
+    unsigned lo=4095,hi=0;
+    for(unsigned k=200;k<400;k++){
+        if(U[k]<lo)lo=U[k];
+        if(U[k]>hi)hi=U[k];
+    }
+    if(lo<1536 || hi>2560 || hi-lo>=64)return false;
+    unsigned hits=0;
+    for(unsigned k=16;k<100;k++){
+        if((I[k]<=16 && I[k+100]>=4079 && I[k+200]<=16 && I[k+300]>=4079) ||
+           (I[k]>=4079 && I[k+100]<=16 && I[k+200]>=4079 && I[k+300]<=16)){
+            if(++hits==2)return true;
+        }
+    }
+    return false;
+}
 static unsigned estimate20(void){
     unsigned lo=4095,hi=0,klo=0,khi=0;
     unsigned clipped=0;
@@ -83,12 +105,15 @@ static unsigned estimate20(void){
     /* Short: collapsed differential U plus bilateral I saturation.
        A leaky Schottky can saturate only one I lobe with U still high. */
     unsigned high=clipped-low;
-    /* Both signs, even when the small probe no longer clips. */
-    /* Verify a symmetric low-Z candidate with the small drive first.
-       Both I polarities are mandatory, including on the probe. */
+    /* A narrow, flat U and two repeated current periods can confirm
+       the tone in this frame. Weaker candidates need the small probe. */
     if(signs==3 && (umax-umin<64 || (PROBE26 ?
-       (umax-umin<170 && !!low==!!high) : (low && high && umax-umin<720))))
+       (umax-umin<170 && !!low==!!high) : (low && high && umax-umin<720)))){
+        if(!RANGE30 && !PROBE26 &&
+           low>=2 && high>=2 && low<=10 && high<=10 && repeated_short())
+            d.tone=1;
         return D_SHORT<<12;
+    }
     S31.fast=0;
     if(RANGE30==WIDE31)return reduced30(lo,hi,klo,khi,low,high,ihi-ilo);
     if(low && high)return D_OL<<12;
@@ -187,6 +212,14 @@ static unsigned select32(unsigned i,unsigned j,int dv,unsigned now){
 /* Return the number of mV to subtract for a meter-comparison estimate.
    Keep the IMPLICIT scale at unity for short-pulse low drops, unbracketed
    crests and out-of-range / LED observations. Also expose raw mV via USB. */
+static unsigned trim_1ma(unsigned mv){
+    if(mv<=250 || mv>=1400)return 0;
+    if(mv<500)return ((mv-250)*48+500)/1000;
+    unsigned t=(mv*24+500)/1000;
+    if(mv>620)t+=mv>=700?23:((mv-620)*23+40)/80;
+    if(mv>1220)t=(t*(1400-mv)+90)/180;
+    return t;
+}
 static unsigned trim32(unsigned q){
     unsigned mv=q&2047;
     if(q>>12==CROSS31){
@@ -195,12 +228,7 @@ static unsigned trim32(unsigned q){
             if(t>16)t=16;
             return t+(mv>820?(mv-820+20)/40:0);
         }
-        if(mv<=250 || mv>=1400)return 0;
-        if(mv<500)return ((mv-250)*48+500)/1000;
-        unsigned t=(mv*24+500)/1000;
-        if(mv>620)t+=mv>=700?23:((mv-620)*23+40)/80;
-        if(mv>1220)t=(t*(1400-mv)+90)/180;
-        return t;
+        return trim_1ma(mv);
     }
     if(RANGE30==WIDE31 && (q>>12==D_VF || q>>12==D_WEAK) &&
        d.point.i>=GOAL31-BAND31 && d.point.i<=GOAL31+BAND31){
@@ -304,13 +332,15 @@ static void adjust31(int error){
 }
 __attribute__((noinline))
 static void measure20(void){
+    d.tone=0;
     unsigned sample=estimate20(),prev=d.start_ms;
     unsigned i=sample>>16,j=sample&2047,q=sample&0xffff;
     unsigned now=TICKS;
     int dv=(int)d.point.j-(int)j;
-    d.tone=(q==(D_SHORT<<12) && prev==q);
+    if(q==(D_SHORT<<12) && prev==q)d.tone=1;
     d.start_ms=q;
     if(!i){
+        vf_reset();
         S31.recent=0;
         if(q==(D_OL<<12) && gap33(now,prev))return;
         d.npairs=0;
@@ -357,6 +387,7 @@ static void measure20(void){
     }
     if(((prev^q)&2048) || (d.npairs && abs31(dv)>95))S31.recent=0;
     if(!d.npairs || ((prev^q)&2048) || now-d.iv_time>100 || abs31(dv)>95){
+        vf_reset();
         S31.pick=S31.near=0;
         d.npairs=d.point.above=d.point.pending=0;
         d.point.locked=0;
@@ -378,6 +409,10 @@ static void measure20(void){
         cross31(i,j,dv);
         if(d.point.locked)chosen=select32(i,j,dv,now);
     }
+    if(!RANGE30 && !d.point.locked && i<GOAL31-BAND31 && q>>12==D_VF){
+        if(d.npairs && i>d.point.i+35u)vf_reset();
+        vf_append(i,j);
+    }else vf_reset();
     d.point.i=i;d.point.j=j;
     if(d.npairs<6)++d.npairs;
     if(d.point.locked){

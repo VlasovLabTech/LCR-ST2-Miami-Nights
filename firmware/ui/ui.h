@@ -34,9 +34,13 @@ typedef struct {
     char value[12], unit[8];   /* 4 significant digits optimal. Empty
                                   unit selects text e.g. NO D, OPEN, BUSY */
     char label[2][8], field[2][24]; /* including SI units. D uses IF/IR
-       with e.g. "1002µA", "~167µA@182mV". Sort uses NOM/TOL. */
+       with e.g. "1002µA", "~167µA". Sort uses NOM/TOL. */
     char status[12];           /* optional small badge below part e.g. ZERO */
     union {
+        struct {
+            char vr[8];        /* D only: reverse voltage paired with IR, e.g. 182mV */
+            uint8_t if_alert;  /* Highlight phase of an insufficient forward current */
+        };
         UiPlot plot;
         UiItem item[5];
         struct {

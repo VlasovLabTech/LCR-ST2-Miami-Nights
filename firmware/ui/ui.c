@@ -172,16 +172,21 @@ static void head(const UiView *v,const char *label,const char *tag)
     if (tag) readout(tag,308,6,14,RIGHT);
     else gauge(v,280);
 }
+static int current_badge(const UiView *v)
+{
+    return v->page==UI_DIODE && v->if_alert && !v->held;
+}
 static void hold_badge(const UiView *v,int x,int top)
 {
-    if ((!v->held && !(v->dc_warn&1)) || (unsigned)(y-top)>=25) return;
+    int warn=(v->dc_warn&1) || current_badge(v);
+    if ((!v->held && !warn) || (unsigned)(y-top)>=25) return;
     // Same four-pixel corners for the two states, within the HOLD dirty band.
     static const uint8_t corner[]={4,2,1,1};
     int j=y-top;
     if(j>12)j=24-j;
     int d=j<4 ? corner[j] : 0;
     rect(x-13+d,top,26-2*d,25,(v->dc_warn&1)?STRIPE_RED:STRIPE_YELLOW);
-    if (v->dc_warn&1) {
+    if (warn) {
         rect(x-2,top+4,4,10,0);
         rect(x-2,top+17,4,4,0);
         return;
@@ -241,24 +246,23 @@ static const char *compact(char out[24],const char *s,int limit)
 }
 static void footer(const UiView *v)
 {
-    if (v->page==UI_DIODE && v->part=='R') {
-        /* Erase both current fields, including the two-line IR layout. */
-        memset(row,0,W);
-        return;
-    }
     memset(row,y<132?3:1,W);
-    if (v->page==UI_DIODE && v->field[1][0]=='~') {
-        char tmp[2][24];
-        const char *a=compact(tmp[0],v->field[0],88);
-        const char *b=compact(tmp[1],v->field[1],157);
-        if (width(a,0)>88 || width(b,0)>157) {
-            /* Keep the qualifier @...mV even with two four-digit fields. */
-            readout("IF",6,133,14,LEFT); readout(a,315,133,10,RIGHT);
-            readout("IR",6,153,9,LEFT); readout(b,315,153,10,RIGHT);
+    if (v->page==UI_DIODE) {
+        if (v->part=='R') {
+            memset(row,0,W);
             return;
         }
-        readout("IF",6,143,14,LEFT); readout(a,38,143,10,LEFT);
-        readout("IR",130,143,9,LEFT); readout(b,315,143,10,RIGHT);
+        readout(v->label[0],6,143,14,LEFT);
+        readout(v->field[0],38,143,v->if_alert?STRIPE_ORANGE:
+                !strcmp(v->field[0],"WAIT")?STRIPE_YELLOW:10,LEFT);
+        if (!strcmp(v->status,"EST") && v->field[1][0])
+            readout(v->field[1],315,143,STRIPE_YELLOW,RIGHT);
+        else if (v->vr[0] && v->field[1][0]) {
+            /* Fixed right edges leave 15 px at 999 mV, 2 px at 1000 mV. */
+            readout(v->label[1],130,143,9,LEFT);
+            readout(v->field[1],237,143,10,RIGHT);
+            readout(v->vr,315,143,14,RIGHT);
+        }
         return;
     }
     slash(160,139,3,24,3,8);
@@ -435,8 +439,10 @@ static void meter_status(const UiView *v)
     } else if (y>=121 && y<=128) {
         /* Reserve a blank row between the bottom cross, status and footer. */
         int x=v->right?280:39;
+        if (v->page==UI_DIODE && !strcmp(v->status,"EST") && v->field[1][0])return;
         if (width(v->status,2)<=72)
-            center(v->status,x,121-(y-121)*6/8,5,2,0);
+            center(v->status,x,121-(y-121)*6/8,
+                   v->page==UI_DIODE && !strcmp(v->status,"EST")?STRIPE_YELLOW:5,2,0);
         else center(v->status,x,121,5,1,1);
     }
 }
@@ -817,7 +823,8 @@ static Band dirty_body(const UiView *v,const Number *n)
         memcmp(v->unit,prev.unit,sizeof v->unit) ||
         memcmp(v->status,prev.status,sizeof v->status)) return all;
     if (v->page==UI_SORT && memcmp(&v->sort,&prev.sort,sizeof v->sort)) return all;
-    if (v->held!=prev.held || ((v->dc_warn^prev.dc_warn)&1)) {
+    if (v->held!=prev.held || ((v->dc_warn^prev.dc_warn)&1) ||
+        current_badge(v)!=current_badge(&prev)) {
         if (n->count && n->badge>=13 && n->badge<=W-13 && v->page!=UI_SORT &&
             !memcmp(v->value,prev.value,sizeof v->value))
             return (Band){n->badge-13,n->badge+13,49,74};
@@ -1016,8 +1023,10 @@ static int render_frame(const UiView *v)
                 } else if (!emit(b.x0,b.x1)) return 0;
             }
             int left=memcmp(v->field[0],prev.field[0],sizeof v->field[0]) ||
+                (page==UI_DIODE && v->if_alert!=prev.if_alert) ||
                 memcmp(v->label[0],prev.label[0],sizeof v->label[0]);
             int right=memcmp(v->field[1],prev.field[1],sizeof v->field[1]) ||
+                (page==UI_DIODE && strcmp(v->vr,prev.vr)) ||
                 v->dc_warn!=prev.dc_warn ||
                 memcmp(v->label[1],prev.label[1],sizeof v->label[1]) ||
                 (page==UI_SORT && v->focus!=prev.focus);

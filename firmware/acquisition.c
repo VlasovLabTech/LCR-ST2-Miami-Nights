@@ -178,6 +178,12 @@ void app_accept(const MeterResult *v,uint32_t now){
 
     a.subdued=doubtful(v);
     a.live=*v;
+    // Consume the event here, even if the next frame arrives before a
+    // keyboard scan. The carrier owns its lifetime independently of live.
+    if(a.page==UI_LCR && a.mode==M_D && a.dialog==NORMAL){
+        if(v->flags&M_BEEP)sound_continuity(true);
+        else if(v->status==M_OPEN)sound_continuity_open();
+    }
     ++a.seq;
     if(a.page==UI_TREND)trend_sample(&a.live,now);
     if(tool_page())tool_sample(v,now);

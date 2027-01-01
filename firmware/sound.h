@@ -15,4 +15,5 @@ void sound_warning(SoundWarning cue);
 void sound_cancel_warning(void);
 void sound_stop(void);
 void sound_continuity(bool active);
+void sound_continuity_open(void);
 void sound_tick(void); // SysTick, 1 ms

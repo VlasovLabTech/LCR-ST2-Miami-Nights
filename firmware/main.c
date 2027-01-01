@@ -13,7 +13,6 @@ int ui_write_line(unsigned x,unsigned y,const uint16_t *pixels,unsigned n){
 }
 static bool sensed;
 static void outputs(uint32_t now){
-    static uint32_t beep_at;
     bool right=opt(GRIP)?opt(GRIP)==2:sensed;
     if(a.right!=right){
         a.right=right;
@@ -21,8 +20,7 @@ static void outputs(uint32_t now){
     }
     link_set(a.page!=UI_DIALOG && a.external && (cfg.opt[USB] || a.dialog==CAL_TX),
              a.dialog==CAL_TX,now);
-    if(a.live.flags&M_BEEP)beep_at=now;
-    sound_continuity(measuring() && app_mode()==M_D && beep_at && !elapsed(now,beep_at,90));
+    if(!measuring() || app_mode()!=M_D || a.dialog!=NORMAL)sound_continuity(false);
 }
 void app_run(void){
     app_init(ticks);

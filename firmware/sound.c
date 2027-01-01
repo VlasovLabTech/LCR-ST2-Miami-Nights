@@ -15,10 +15,11 @@ static const Score effects[][2]={
 };
 static const Score music[]={SCORE(mn_on3),SCORE(mn_off2)};
 enum { QUIET, DECORATION, RESULT, ALARM, CARRIER };
+enum { CONT_MIN_MS=36, CONT_TIMEOUT_MS=90 };
 static volatile struct {
     const MnTone *next;
     uint16_t remaining_ms;
-    uint8_t count, priority, event;
+    uint8_t count, priority, event, min_tone_ms;
 } player;
 
 /* The foreground replaces one monophonic voice. SysTick advances it even
@@ -32,6 +33,7 @@ static inline void unlock(unsigned mask){
     __asm volatile("msr primask,%0"::"r"(mask):"memory");
 }
 static void silence(void){
+    player.min_tone_ms=0;
     player.remaining_ms=player.count=player.priority=0;
     hal_pitch(0);
 }
@@ -44,6 +46,7 @@ static void next_note(void){
     hal_pitch(n->divider);
 }
 void sound_tick(void){
+    if(player.min_tone_ms)--player.min_tone_ms;
     if(player.remaining_ms && !--player.remaining_ms)next_note();
 }
 void sound_stop(void){
@@ -80,13 +83,27 @@ void sound_cancel_warning(void){
 }
 void sound_continuity(bool active){
     active=active && cfg.opt[SOUND] && a.low<3 && !a.off && !a.sleeping;
-    if(active==(player.priority==CARRIER))return;
+    if(!active && player.priority!=CARRIER)return;
     unsigned mask=lock();
-    silence();
     if(active){
-        player.priority=CARRIER;
-        hal_volume(cfg.opt[SOUND]);
-        hal_tone(3000); // Keep the existing sustained D signal in every profile.
+        if(player.priority!=CARRIER){
+            silence();
+            player.priority=CARRIER;
+            hal_volume(cfg.opt[SOUND]);
+            hal_tone(3000);
+            player.min_tone_ms=CONT_MIN_MS;
+        }
+        // A hit also cancels a pending release. Only the watchdog restarts.
+        player.remaining_ms=CONT_TIMEOUT_MS;
+    }else if(player.priority==CARRIER)silence();
+    unlock(mask);
+}
+// Confirmed OPEN. A mode change or HOLD still uses the immediate hard stop.
+void sound_continuity_open(void){
+    unsigned mask=lock();
+    if(player.priority==CARRIER){
+        if(player.min_tone_ms)player.remaining_ms=player.min_tone_ms;
+        else silence();
     }
     unlock(mask);
 }
