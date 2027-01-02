@@ -49,8 +49,8 @@ const guide=(()=>{
         'On supported firmware the VlasovLab method in manual L can switch to 100 kHz and 0.6 V for small inductors. Check the actual test conditions beside the reading. In SWEEP, choose a frequency above the graph to follow one row over time.',
         'В поддерживаемых прошивках метод VlasovLab в ручном режиме L может включать 100 кГц и 0,6 В для малых индуктивностей. Фактические условия видны рядом с показанием. В SWEEP выберите частоту над графиком, чтобы проследить одну строку во времени.'],
       ['Gaps and HOLD','Разрывы и HOLD',
-        'HOLD freezes a result on the meter. Pause freezes this display only. OPEN and LIMIT reports are kept in the log and excluded from measurement statistics.',
-        'HOLD фиксирует результат на пинцете. «Пауза» останавливает только просмотр на ПК. Пакеты OPEN и LIMIT остаются в журнале и исключаются из статистики измерений.']
+        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Select All to see earlier contacts under the same settings. Gaps are left blank. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
+        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Выберите «Всё», чтобы увидеть предыдущие касания при тех же настройках. Пропуски остаются разрывами. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
     ]],
     ['scope','scope','Scope and DC','Осциллограф и DC',[
       ['Capture J1','Захват J1',

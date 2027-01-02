@@ -140,7 +140,8 @@ function drawMeter(r) {
 function drawPlot(s,r) {
   const o=plot.opts;
   show('sweepHz',r.page==='SWEEP');
-  const g=plot.render(s,r,state.focus!=null);
+  const sample=s.rows[r.plotAt] || r;
+  const g=plot.render(s,sample,state.focus!=null);
   if(!g) return;
   const [a,b]=g.axes;
   const ref=o.reference;
@@ -174,10 +175,15 @@ function drawPlot(s,r) {
     const sym=item?item.name+(axis.unit?', '+axis.unit:''):tr('Channel 2');
     html(id,'<i class="swatch"></i><b>'+esc(sym)+'</b>'+icon('down'));
   }
-  const live=state.focus==null && !state.stale && !state.inCal;
+  // Several ST2B packets may repeat a good reading between measurements.
+  // Keep the Live label steady until the meter reports an actual interruption.
+  const retained=sample!==r && (r.status!=='OK' || r.hold || r.sleep || has(r,'STALE'));
+  const live=!retained && state.focus==null && !state.stale && !state.inCal;
   $('plotState').className=live?'live':'';
   const count='<span class="amount" title="'+tr('New samples on the first channel')+'">N = '+a.s.n+'</span>';
-  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+(live?dot+'<span class="liveText">'+tr('Live')+'</span>':state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal')));
+  const status=live?dot+'<span class="liveText">'+tr('Live')+'</span>':retained?tr('Last sample'):
+    state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal');
+  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+status);
   const items=[['min',tr('Minimum')],['max',tr('Maximum')],['mean',tr('Mean')],['span',tr('Span')],['sigma',tr('Sigma')]];
   $('summary').title=tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
   html('summary',items.map(([k,label])=>{

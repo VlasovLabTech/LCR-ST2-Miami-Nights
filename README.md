@@ -49,7 +49,7 @@ The [2.1.1 user guide](docs/LCR-ST2-Miami-Nights-EN.pdf) shows how to read **EST
 | --- | --- |
 | [Full package · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/archive/refs/heads/main.zip) | Current firmware, source code, desktop monitor, Windows launcher and both updated guides. |
 | [ST2V212.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.2/firmware/bin/ST2V212.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
-| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.2/monitor/ST2-Monitor.html) | Download and open locally. Includes Monitor and Scope, English and Russian. |
+| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Updated monitor for firmware 2.1.2. Save the file and open it locally. In LCR and diode mode the plot stays at the last reading when the tips open. Select **All** to see earlier contacts under the same settings. The meter and log show the current status. |
 | [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
 | [Russian guide](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide.html) | The same instructions in Russian. |
 | [SHA256SUMS](SHA256SUMS) | Checksums for the BIN, monitor and guides. |

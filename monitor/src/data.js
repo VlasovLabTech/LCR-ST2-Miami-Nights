@@ -59,10 +59,12 @@ function channels(r) {
   if (r.page==='SORTING'||r.page==='CONTACT') rest=rest.filter(x=>!['D','Q'].includes(x));
   return ['value', ...rest, 'battery_mV'].map(key=>channel(key,r));
 }
+// A change of contact starts a new stroke, not a new time window.
+// IF and polarity are readings, not instrument settings.
+const contactPlot = r=>r.page==='LCR' || r.page==='D';
 function seriesKey(r) {
   return [r.page,r.mode,currentMode(r),modeUnit(r),r.frequency_Hz,r.level_V,r.speed,r.method,r.calibration,
-    r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL'),r.detected==='D'?r.IF_A:null,
-    r.detected==='D'?r.reverse:null].join('|');
+    r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL')].join('|');
 }
 const measuredPages=['LCR','D','VOLTAGE','SWEEP','SORTING','WATCH','TIMER','CONTACT','TREND','SCOPE'];
 const dataOnly = r=>r.fresh && finite(r.value) && measuredPages.includes(r.page) && r.detected!=='AUTO' && !r.sleep;
@@ -97,10 +99,11 @@ class Session {
     if (r.guard_mV && !prev?.guard_mV) event(()=>tr('External voltage')+' · '+number(r.guard_c,5)+' '+tr('mV'),true);
     else if (!r.guard_mV && r.status!==prev?.status && ['OPEN','LIMIT'].includes(r.status)) event(r.status);
     if (r.note) this.notes.push(r.i);
-    if (r.cut || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
+    const contact=contactPlot(r);
+    if (restart || (r.cut && !contact) || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
       .some(k=>prev[k]!==r[k])) ||
       (r.page!=='SWEEP' && ((prev && prev.frequency_Hz!==r.frequency_Hz) ||
-       (has(r,'NEW') && r.fresh && r.detected!=='V')))) this.lastKey='';
+       (!contact && has(r,'NEW') && r.fresh && r.detected!=='V')))) this.lastKey='';
     if (dataOnly(r)) {
       // SWEEP restarts the meter for each row. Split the traces by frequency
       // in the plot while keeping the five rows together for the table.
@@ -109,6 +112,9 @@ class Session {
       this.fresh.push(r.i);
     } else if (!this.lastKey) this.series=r.i;
     r.series=this.series;
+    // Keep an index, not a copy of the old value. The meter, log and CSV
+    // still show OPEN/BUSY, even when browsing an older part of a recording.
+    r.plotAt=contact && this.lastKey && !dataOnly(r) ? this.fresh.at(-1) : r.i;
     this.rows.push(r);
     return r;
   }

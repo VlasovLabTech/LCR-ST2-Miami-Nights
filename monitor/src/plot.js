@@ -72,6 +72,8 @@ const plot = (() => {
       if(sweep && row.frequency_Hz!==opts.sweepHz) continue;
       if(row.status!=='OK' || row.hold || row.sleep) gap=true;
       if(!dataOnly(row)) continue;
+      if(contactPlot(row) && (has(row,'NEW') ||
+        (row.detected==='D' && row.reverse!==data.at(-1)?.row.reverse))) gap=true;
       data.push({row,breakBefore:gap});gap=false;
     }
     const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1));

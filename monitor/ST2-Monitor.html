@@ -2342,10 +2342,12 @@ function channels(r) {
   if (r.page==='SORTING'||r.page==='CONTACT') rest=rest.filter(x=>!['D','Q'].includes(x));
   return ['value', ...rest, 'battery_mV'].map(key=>channel(key,r));
 }
+// A change of contact starts a new stroke, not a new time window.
+// IF and polarity are readings, not instrument settings.
+const contactPlot = r=>r.page==='LCR' || r.page==='D';
 function seriesKey(r) {
   return [r.page,r.mode,currentMode(r),modeUnit(r),r.frequency_Hz,r.level_V,r.speed,r.method,r.calibration,
-    r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL'),r.detected==='D'?r.IF_A:null,
-    r.detected==='D'?r.reverse:null].join('|');
+    r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL')].join('|');
 }
 const measuredPages=['LCR','D','VOLTAGE','SWEEP','SORTING','WATCH','TIMER','CONTACT','TREND','SCOPE'];
 const dataOnly = r=>r.fresh && finite(r.value) && measuredPages.includes(r.page) && r.detected!=='AUTO' && !r.sleep;
@@ -2380,10 +2382,11 @@ class Session {
     if (r.guard_mV && !prev?.guard_mV) event(()=>tr('External voltage')+' · '+number(r.guard_c,5)+' '+tr('mV'),true);
     else if (!r.guard_mV && r.status!==prev?.status && ['OPEN','LIMIT'].includes(r.status)) event(r.status);
     if (r.note) this.notes.push(r.i);
-    if (r.cut || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
+    const contact=contactPlot(r);
+    if (restart || (r.cut && !contact) || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
       .some(k=>prev[k]!==r[k])) ||
       (r.page!=='SWEEP' && ((prev && prev.frequency_Hz!==r.frequency_Hz) ||
-       (has(r,'NEW') && r.fresh && r.detected!=='V')))) this.lastKey='';
+       (!contact && has(r,'NEW') && r.fresh && r.detected!=='V')))) this.lastKey='';
     if (dataOnly(r)) {
       // SWEEP restarts the meter for each row. Split the traces by frequency
       // in the plot while keeping the five rows together for the table.
@@ -2392,6 +2395,9 @@ class Session {
       this.fresh.push(r.i);
     } else if (!this.lastKey) this.series=r.i;
     r.series=this.series;
+    // Keep an index, not a copy of the old value. The meter, log and CSV
+    // still show OPEN/BUSY, even when browsing an older part of a recording.
+    r.plotAt=contact && this.lastKey && !dataOnly(r) ? this.fresh.at(-1) : r.i;
     this.rows.push(r);
     return r;
   }
@@ -2762,6 +2768,8 @@ const plot = (() => {
       if(sweep && row.frequency_Hz!==opts.sweepHz) continue;
       if(row.status!=='OK' || row.hold || row.sleep) gap=true;
       if(!dataOnly(row)) continue;
+      if(contactPlot(row) && (has(row,'NEW') ||
+        (row.detected==='D' && row.reverse!==data.at(-1)?.row.reverse))) gap=true;
       data.push({row,breakBefore:gap});gap=false;
     }
     const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1));
@@ -3175,7 +3183,8 @@ function drawMeter(r) {
 function drawPlot(s,r) {
   const o=plot.opts;
   show('sweepHz',r.page==='SWEEP');
-  const g=plot.render(s,r,state.focus!=null);
+  const sample=s.rows[r.plotAt] || r;
+  const g=plot.render(s,sample,state.focus!=null);
   if(!g) return;
   const [a,b]=g.axes;
   const ref=o.reference;
@@ -3209,10 +3218,15 @@ function drawPlot(s,r) {
     const sym=item?item.name+(axis.unit?', '+axis.unit:''):tr('Channel 2');
     html(id,'<i class="swatch"></i><b>'+esc(sym)+'</b>'+icon('down'));
   }
-  const live=state.focus==null && !state.stale && !state.inCal;
+  // Several ST2B packets may repeat a good reading between measurements.
+  // Keep the Live label steady until the meter reports an actual interruption.
+  const retained=sample!==r && (r.status!=='OK' || r.hold || r.sleep || has(r,'STALE'));
+  const live=!retained && state.focus==null && !state.stale && !state.inCal;
   $('plotState').className=live?'live':'';
   const count='<span class="amount" title="'+tr('New samples on the first channel')+'">N = '+a.s.n+'</span>';
-  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+(live?dot+'<span class="liveText">'+tr('Live')+'</span>':state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal')));
+  const status=live?dot+'<span class="liveText">'+tr('Live')+'</span>':retained?tr('Last sample'):
+    state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal');
+  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+status);
   const items=[['min',tr('Minimum')],['max',tr('Maximum')],['mean',tr('Mean')],['span',tr('Span')],['sigma',tr('Sigma')]];
   $('summary').title=tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
   html('summary',items.map(([k,label])=>{
@@ -4843,8 +4857,8 @@ const guide=(()=>{
         'On supported firmware the VlasovLab method in manual L can switch to 100 kHz and 0.6 V for small inductors. Check the actual test conditions beside the reading. In SWEEP, choose a frequency above the graph to follow one row over time.',
         'В поддерживаемых прошивках метод VlasovLab в ручном режиме L может включать 100 кГц и 0,6 В для малых индуктивностей. Фактические условия видны рядом с показанием. В SWEEP выберите частоту над графиком, чтобы проследить одну строку во времени.'],
       ['Gaps and HOLD','Разрывы и HOLD',
-        'HOLD freezes a result on the meter. Pause freezes this display only. OPEN and LIMIT reports are kept in the log and excluded from measurement statistics.',
-        'HOLD фиксирует результат на пинцете. «Пауза» останавливает только просмотр на ПК. Пакеты OPEN и LIMIT остаются в журнале и исключаются из статистики измерений.']
+        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Select All to see earlier contacts under the same settings. Gaps are left blank. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
+        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Выберите «Всё», чтобы увидеть предыдущие касания при тех же настройках. Пропуски остаются разрывами. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
     ]],
     ['scope','scope','Scope and DC','Осциллограф и DC',[
       ['Capture J1','Захват J1',
@@ -5626,7 +5640,7 @@ async function connect(choose=false) {
     else {
       stopPlay();
       Object.assign(state,{focus:null,type:'usb',breakNext:true,stale:false,warning:null,lastPacket:Date.now(),diag:null,rx:new ST2.Calibration()});
-      plot.reset();go('monitor');
+      plot.opts.zoom=null;plot.opts.cursors=[];go('monitor');
     }
     state.device=selected;
     findGrantedDevice();
@@ -5774,7 +5788,8 @@ function reference() {
   };
 }
 function pickChannel(el,index) {
-  const r=current();if(!r) return;
+  const row=current();if(!row) return;
+  const r=state.session.rows[row.plotAt] || row;
   const options=plot.opts,active=plot.choose(r);
   const items=channels(r).filter(ch=>!index || ch.key!==active[0].key).map(ch=>[
     ch.name+' · '+ch.label,'wave',()=>{

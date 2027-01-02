@@ -582,7 +582,7 @@ async function connect(choose=false) {
     else {
       stopPlay();
       Object.assign(state,{focus:null,type:'usb',breakNext:true,stale:false,warning:null,lastPacket:Date.now(),diag:null,rx:new ST2.Calibration()});
-      plot.reset();go('monitor');
+      plot.opts.zoom=null;plot.opts.cursors=[];go('monitor');
     }
     state.device=selected;
     findGrantedDevice();
@@ -730,7 +730,8 @@ function reference() {
   };
 }
 function pickChannel(el,index) {
-  const r=current();if(!r) return;
+  const row=current();if(!row) return;
+  const r=state.session.rows[row.plotAt] || row;
   const options=plot.opts,active=plot.choose(r);
   const items=channels(r).filter(ch=>!index || ch.key!==active[0].key).map(ch=>[
     ch.name+' · '+ch.label,'wave',()=>{

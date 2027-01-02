@@ -49,7 +49,7 @@
 | --- | --- |
 | [Полный комплект · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/archive/refs/heads/main.zip) | Актуальная прошивка, исходники, монитор, запуск для Windows и обе обновлённые инструкции. |
 | [ST2V212.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.2/firmware/bin/ST2V212.BIN) | Один файл для LCR-ST2. Штатный загрузчик остаётся на месте. |
-| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.2/monitor/ST2-Monitor.html) | Монитор и осциллограф для ПК. Сохраните на диск и откройте в браузере. Есть русский и английский языки. |
+| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Обновлённый монитор для прошивки 2.1.2. Сохраните файл и откройте в браузере. В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Выберите **Всё**, чтобы увидеть предыдущие касания при тех же настройках. Индикатор и журнал показывают текущее состояние. |
 | [Руководство в PDF](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide.html) | Измерения, настройки и решение проблем с иллюстрациями. |
 | [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Инструкция на английском. |
 | [SHA256SUMS](SHA256SUMS) | Контрольные суммы прошивки, программы и инструкций. |
