@@ -419,6 +419,10 @@ void link_poll(uint32_t now){
 bool link_host(void){
     return usb.phase==USB_STREAM && usb.now-usb.sof<200;
 }
+bool link_fresh_sof(uint32_t now){
+    // Much shorter than the UI host timeout. Never extends a stopped link.
+    return usb.phase==USB_STREAM && now-usb.sof<3u;
+}
 bool link_recording(void){
     return link_host() && usb.reads==2 && usb.now-usb.reader_at<3000;
 }

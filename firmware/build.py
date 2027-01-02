@@ -25,10 +25,10 @@ def make(out,vid,pid):
             obj=out/(folder.strip('.')+'_'+src.stem+'.o')
             run('gcc',*flags,'-c',src,'-o',obj)
             objects.append(obj)
-    elf=out/'ST2V212.elf'
-    binary=out/'ST2V212.BIN'
+    elf=out/'ST2V213.elf'
+    binary=out/'ST2V213.BIN'
     run('gcc',*flags,'-nostartfiles','--specs=nano.specs','--specs=nosys.specs',
-        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST2V212.map',
+        '-Tst2.ld',f'-Wl,--gc-sections,--build-id=none,-Map={out}/ST2V213.map',
         *objects,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf)
     run('objcopy','-O','binary','--gap-fill=0xff',elf,binary)
     raw=binary.read_bytes()
@@ -56,7 +56,7 @@ def make(out,vid,pid):
         ram_static=sym['_end']-0x20000000,stack_space=sym['_stack']-sym['_end'],
         reset=hex(vec[1]),app_base='0x08008000',settings=['0x0803f000','0x0803f800'])
     (out/'manifest.json').write_text(json.dumps(info,indent=2)+'\n',encoding='ascii')
-    (out/'ST2V212.sha256').write_text(digest+'  ST2V212.BIN\n',encoding='ascii')
+    (out/'ST2V213.sha256').write_text(digest+'  ST2V213.BIN\n',encoding='ascii')
     print(run('size',elf))
     print(json.dumps(info,indent=2))
     return raw

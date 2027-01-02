@@ -18,6 +18,7 @@ void link_set(bool enabled, bool export_cal, uint32_t now);
 void link_poll(uint32_t now);
 void link_publish(const Report *p);
 bool link_host(void);
+bool link_fresh_sof(uint32_t now);
 bool link_recording(void);
 bool remote_request(const uint32_t words[12],uint32_t now);
 bool remote_reply(uint32_t words[16]);

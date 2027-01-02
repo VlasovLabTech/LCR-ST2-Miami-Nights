@@ -56,6 +56,13 @@ static void idle_notice(uint32_t now,unsigned sleep_ms,unsigned power_ms){
 static void check_battery(uint32_t now){
     static const unsigned interval_ms[]={20000,40000,60000};
     bool external=hal_vbus();
+    // PB9 and PA15 are charger status pins. A short gap between their
+    // assertions used to tear down a live HID session and restart the ADC.
+    // Keep an existing session only with recent frames and for a bounded
+    // time since the last positive pin sample. Never infer a new supply.
+    if(external)a.last_external=now;
+    else if(a.external && !a.low && !elapsed(now,a.last_external,UNPLUG_MS) &&
+            link_fresh_sof(now))external=true;
     if(a.external!=external){
         a.external=external;
         a.batt_at=now-60000;

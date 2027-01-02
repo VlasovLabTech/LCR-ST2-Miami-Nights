@@ -1,11 +1,11 @@
-# LCR-ST2 · Miami Nights 2.1.2
+# LCR-ST2 · Miami Nights 2.1.3
 
-[Release 2.1.2](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/tree/v2.1.2) · [Downloads](#downloads) · [User guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [Russian version](README.ru.md)
+[Release 2.1.3](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/tree/v2.1.3) · [Downloads](#downloads) · [User guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [Russian version](README.ru.md)
 
-[VlasovLab](https://vlasovlab.ru/en/) firmware for **FNIRSI LCR-ST2** smart tweezers with an offline desktop monitor. Version 2.1.2 adds intermittent break, impedance rise and reconnection detection.
+[VlasovLab](https://vlasovlab.ru/en/) firmware for **FNIRSI LCR-ST2** smart tweezers with an offline desktop monitor. Version 2.1.3 fixes a USB disconnect triggered by a brief loss of charger status.
 
 > [!WARNING]
-> **USB in 2.1.2 is for private testing only.** This build uses the [shared test ID `1209:0001`](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID.
+> **USB in 2.1.3 is for private testing only.** This build uses the [shared test ID `1209:0001`](https://pid.codes/1209/0001/). Do not manufacture, sell or redistribute devices with this ID.
 > VlasovLabTech has [requested a dedicated PID in #1527](https://github.com/pidcodes/pidcodes.github.com/pull/1527). `1209:5A21` is not used in this build.
 
 > [!CAUTION]
@@ -18,6 +18,13 @@
 | ![D mode, Vf 45 mV, reverse current about 167 µA at 182 mV](images/diode.png) | ![Voltage history with a cursor](images/trend.png) |
 
 These LCD examples illustrate the controls. The number of digits on screen does not establish accuracy.
+
+## Changes in 2.1.3
+
+- **USB.** The meter keeps an active USB stream during a brief loss of charger status if USB frames are fresh and the battery does not report a low charge. The grace period ends 100 ms after the last positive status. Turning USB DATA off still takes effect immediately.
+- **Monitor.** When the tips open in LCR or diode mode, the plot stays at the last reading. Select **All** to see earlier contacts. Line breaks mark FN/VL switches and data gaps. Statistics use the bright segments with matching settings.
+- **For inductors in the tens or hundreds of nanohenries, start at 1 kHz or 100 kHz.** At 100 Hz, the meter can show microhenries and take seconds to enter VL or miss the transition.
+- If one movement triggers two **CONTACT** events, try **MIN TIME → 5 ms**. This may hide short breaks. Measurement algorithms and default settings are unchanged.
 
 ## Changes in 2.1.2
 
@@ -32,7 +39,7 @@ Use **CONTACT** to find where a wire breaks or reconnects as it bends. Test unpo
 |:---:|:---:|
 | ![BREAK, 0.58 ohm threshold](images/contact-break.png) | ![RETURN, one reconnection](images/contact-return.png) |
 
-Update the monitor along with the firmware for fast CONTACT scope captures. The bundled user guides cover 2.1.1. The notes above cover the new CONTACT settings.
+Update the monitor along with the firmware for fast CONTACT scope captures.
 
 ## Changes in 2.1.1
 
@@ -41,15 +48,15 @@ Update the monitor along with the firmware for fast CONTACT scope captures. The 
 - In **D** mode, a confirmed tap sounds at 3 kHz for at least 36 ms. A sustained contact produces a continuous tone. A new contact can sound immediately. If confirmations stop, the tone expires 90 ms after the last one.
 - After half a second of contact, a 20 ms break interrupted the tone in 30 of 30 ARM emulation runs, compared with 0 of 30 for stock 1.5.5. Both missed 10 ms breaks. These are timer outputs.
 
-The [2.1.1 user guide](docs/LCR-ST2-Miami-Nights-EN.pdf) shows how to read **EST 1 mA**, **IF** and **IR** in chapter 5.
+The [2.1.3 user guide](docs/LCR-ST2-Miami-Nights-EN.pdf) shows how to read **EST 1 mA**, **IF** and **IR** in chapter 5.
 
 ## Downloads
 
 | File | Purpose |
 | --- | --- |
 | [Full package · ZIP](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/archive/refs/heads/main.zip) | Current firmware, source code, desktop monitor, Windows launcher and both updated guides. |
-| [ST2V212.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.2/firmware/bin/ST2V212.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
-| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Updated monitor for firmware 2.1.2. Save the file and open it locally. In LCR and diode mode the plot stays at the last reading when the tips open. Select **All** to see earlier contacts under the same settings. The meter and log show the current status. |
+| [ST2V213.BIN](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/tags/v2.1.3/firmware/bin/ST2V213.BIN) | Single application image for the LCR-ST2. Keep the existing bootloader. |
+| [ST2-Monitor.html](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/monitor/ST2-Monitor.html) | Updated monitor for firmware 2.1.3. Save the file and open it locally. In LCR and diode mode the plot stays at the last reading when the tips open. Select **All** to see earlier contacts under the same settings. The meter and log show the current status. |
 | [English guide](docs/LCR-ST2-Miami-Nights-EN.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide-EN.html) | Illustrated instructions, settings and troubleshooting. |
 | [Russian guide](docs/LCR-ST2-Miami-Nights-RU.pdf) · [HTML](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/raw/refs/heads/main/docs/ST2-Miami-Nights-Guide.html) | The same instructions in Russian. |
 | [SHA256SUMS](SHA256SUMS) | Checksums for the BIN, monitor and guides. |
@@ -64,24 +71,24 @@ Save HTML files with the **.html** extension. Keep both guide files in the same 
 
 Chapters 14–16 of the [guide](docs/LCR-ST2-Miami-Nights-EN.pdf) show how to select channels, compare two points with cursors, record a session and replay it.
 
-## Installing 2.1.2
+## Installing 2.1.3
 
 Our LCR-ST2 shipped with firmware 1.4.0 and ran both 1.5.5 and our firmware. We do not know whether multiple hardware revisions exist or how to identify them. The firmware version alone cannot establish compatibility.
 
 > [!CAUTION]
 > **Install at your own risk.** We left the original bootloader intact and successfully restored the stock firmware on our unit. We cannot guarantee installation, correct operation or recovery on another meter.
 
-We reproduced the 2.1.2 binary from source. Hardware checks used C2 with identical measurement code. In a reverse-polarity test with USB connected, we observed a missed warning. The test did not reach the cutoff threshold. See [limits](#limits) before flashing.
+We reproduced the 2.1.3 binary from source. Hardware checks used UP01. Only two bytes changed for release, one in the displayed version and one in the USB revision. In a reverse-polarity test with USB connected, we observed a missed warning. The test did not reach the cutoff threshold. See [limits](#limits) before flashing.
 
 **RESET** clears USER calibration. FACTORY, WORKING and built-in corrections are preserved. **CAL TX** exports FACTORY and WORKING only.
 
-Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST2V212.sha256), for example with `Get-FileHash .\ST2V212.BIN -Algorithm SHA256` in PowerShell.
+Check the model and have a compatible recovery image from [FNIRSI](https://www.fnirsi.com/pages/manuals-firmwares?category=component-testing) available. Charge the meter and disconnect the tips. Compare the downloaded BIN with [its SHA-256](firmware/bin/ST2V213.sha256), for example with `Get-FileHash .\ST2V213.BIN -Algorithm SHA256` in PowerShell.
 
-Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST2V212.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 1 of the guide.
+Switch off and unplug the meter. Hold the wheel center and press power. When the update screen appears, release both buttons and connect to a Windows PC. Copy **only ST2V213.BIN** to the root of **IAP**. Do not format the drive or unplug during writing. After restart check **SETTINGS → ABOUT**, review calibration and test a familiar part. For rollback use the same procedure with a compatible original image. See chapter 1 of the guide.
 
 ## On the meter
 
-- **L** with **L METHOD → VLASOVLAB** automatically selects the 100 kHz, 0.6 V profile for small inductors. The VL indicator identifies it. Keep the contact points fixed. Repeat after releasing the part.
+- **L** at **1 kHz or 100 kHz** with **L METHOD → VLASOVLAB** automatically selects the 100 kHz, 0.6 V profile for small inductors. The VL indicator identifies it. Keep the contact points fixed. Repeat after releasing the part.
 - **SPEED** offers FAST, ADAPTIVE and PRECISION. Both slower modes acquire a new part quickly. PRECISION then smooths more strongly and follows small changes more slowly.
 - **D** shows polarity, forward voltage and actual current. Compare diodes at the same current. This mode also provides audible continuity testing.
 - **VOLTAGE** offers a meter, TREND with a cursor and automatic hold, WATCH for threshold crossings, TIMER and experimental SCOPE. SWEEP and SORTING are available in the main menu.
@@ -102,7 +109,7 @@ python firmware/build.py --repeat
 python monitor/src/build.py
 ```
 
-The [firmware builder](firmware/build.py) compares independent builds and writes `firmware/build/ST2V212.BIN`. Compare its hash with [the bundled image](firmware/bin/ST2V212.sha256). For an assigned ID, use `python firmware/build.py --public --usb-id VVVV:PPPP` with actual hexadecimal values. The [monitor builder](monitor/src/build.py) bundles the assets, fonts and scripts into a single HTML file. Neither build writes to the meter.
+The [firmware builder](firmware/build.py) compares independent builds and writes `firmware/build/ST2V213.BIN`. Compare its hash with [the bundled image](firmware/bin/ST2V213.sha256). For an assigned ID, use `python firmware/build.py --public --usb-id VVVV:PPPP` with actual hexadecimal values. The [monitor builder](monitor/src/build.py) bundles the assets, fonts and scripts into a single HTML file. Neither build writes to the meter.
 
 [Report an issue](https://github.com/VlasovLabTech/LCR-ST2-Miami-Nights/issues) with your firmware version, relevant settings and steps to reproduce. Keep personal information out of public reports.
 
