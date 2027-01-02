@@ -405,11 +405,13 @@ const scope=(()=>{
     if(!same)zoom=mouse=drag=null;
     if(!available().some(visible))hidden.delete(available()[0]);
     frames.classList.toggle('example',item.source==='demo');
+    frames.classList.toggle('aiFrame',item.source==='ai');
     frames.replaceChildren(...history.map((h,i)=>{
       const label=h.name?tr(h.name):h.source==='demo'?tr('Simulated · 10 Hz'):h.source==='usb'?'USB':h.label;
-      const prefix=h.source==='ai'?label+' '+h.count+(h.archived===false?' · '+tr('Preview only'):''):label;
+      const live=h.source==='ai';
+      const prefix=live?tr('Frame')+' #'+h.count+' · '+label+(h.archived===false?' · '+tr('Preview only'):''):label;
       const details=prefix+' · '+stamp(h.data);
-      const option=new Option(h.file || h.source==='demo'?prefix:details,i,false,h===item);
+      const option=new Option(live || h.file || h.source==='demo'?prefix:details,i,false,h===item);
       option.title=details;
       return option;
     }));

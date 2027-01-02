@@ -80,6 +80,10 @@ _Static_assert(offsetof(Preferences,profile)==46 && offsetof(Preferences,table)=
                "profile and menu_fx replace two padding bytes before calibration");
 _Static_assert(offsetof(Preferences,dc_guard)==1046,"use only trailing padding");
 _Static_assert(offsetof(Preferences,v_pref)==35 && offsetof(Preferences,mantissa)==36,"voltage slot");
+_Static_assert(offsetof(Preferences,tools.contact_slow)==1033 &&
+               offsetof(Preferences,tools.contact_options)==1035 &&
+               offsetof(Preferences,trend)==1036,"CONTACT uses only schema 5 padding");
+enum { CONTACT_C1=0xb6, CONTACT_C2=0xd8 };
 // Reuse old padding. On flash a short trend is always encoded as a valid
 // 10 s window for older firmware. The original pages and their CRC stay valid.
 #define VOLT_TAG 0xa0u
@@ -131,6 +135,16 @@ static const Record *latest(void) {
 static void saved_preferences(Preferences *out,const Record *p) {
     if(p && p->magic==MAGIC){
         *out=p->payload;
+        // Old padding is unspecified. A 2 ms selection is stored as the
+        // existing 5 ms index plus a tag, so rollback can still read the page.
+        ToolConfig *t=&out->tools;
+        unsigned tag=t->contact_options;
+        if(t->contact_slow>1 || t->contact_short>1 || (tag!=CONTACT_C1 && (tag&0xfc)!=CONTACT_C2)){
+            t->contact_slow=t->contact_short=0;
+            tag=0;
+        }
+        if(t->break_delay!=1)t->contact_short=0;
+        t->contact_options=(tag&0xfc)==CONTACT_C2 ? tag&3 : 0;
         unsigned code=out->trend.lpf;
         if(code>=LIVE_TAG && code<=LIVE_TAG+2){
             out->trend.trace=TRACE_LIVE;
@@ -155,6 +169,7 @@ static void saved_preferences(Preferences *out,const Record *p) {
     size_t bytes=p->magic==MAGIC_V1?offsetof(Preferences,tools):
         p->magic==MAGIC_V2?offsetof(Preferences,trend):sizeof *out;
     memcpy(out,&p->payload,bytes);
+    out->tools.contact_slow=out->tools.contact_short=out->tools.contact_options=0;
     out->trend.lpf=0;
     out->v_pref=0;
     out->dc_guard=initial.dc_guard;
@@ -192,6 +207,8 @@ static bool persist(bool calibration_only) {
        !tool_sane(&p->tools) || !trend_sane(&p->trend))return false;
     const Record *to=slots[prev==slots[0]];
     // Retain the 500 mV encoding for rollback to the four-choice firmware.
+    if(p->tools.contact_options)p->tools.contact_options|=CONTACT_C2;
+    else if(p->tools.contact_slow || p->tools.contact_short)p->tools.contact_options=CONTACT_C1;
     if(p->dc_guard)p->dc_guard=3;
     if(p->v_pref || p->trend.window==3)p->v_pref=VOLT_TAG|(p->v_pref&7)|(p->trend.window==3?8:0);
     if(p->trend.window==3)p->trend.window=0;

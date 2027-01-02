@@ -45,7 +45,7 @@ typedef struct {
         UiItem item[5];
         struct {
             char limits[25], count[15], duration[16], action[14];
-            uint8_t ink, sound;
+            uint8_t ink, sound, find;
         } tool;
         char sweep[6][3][12];  /* include header row, omit Hz column.
                                   selected=0..4, 255=no highlight */

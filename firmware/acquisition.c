@@ -24,7 +24,7 @@ unsigned app_mode(void){
 Tune app_tune(void){
     if(a.dialog==CAL_RUN)return (Tune){a.cal_rows%5,a.cal_rows/5,0,0};
     if(a.page==UI_SWEEP)return (Tune){a.row,cfg.level,0,0};
-    if(a.page==UI_CONTACT)return (Tune){2,1,0,0};
+    if(a.page==UI_CONTACT)return (Tune){cfg.tools.contact_slow?2:3,1,0,0};
     unsigned mode=app_mode();
     if(mode>=M_D)return (Tune){2,mode==M_D && (a.live.flags&M_CONT)?1:0,0,0};
     Tune t=cfg.tune[mode];
@@ -51,6 +51,11 @@ bool valid_result(void){
 }
 
 static bool apply_plan(void){
+    if(a.page==UI_CONTACT && a.dialog!=CAL_RUN && meter_plan()->fi==3){
+        MeterPlan p=*meter_plan();
+        p.side=CONTACT_FAST;
+        return hal_plan(&p);
+    }
     if(a.page==UI_LCR && a.dialog!=CAL_RUN && app_mode()<=M_L){
         // Only tag the HAL copy. VL, H1 and remote settings use the original plan.
         MeterPlan p=*meter_plan();
@@ -288,7 +293,9 @@ void app_acquire(uint32_t now){
     if((a.page==UI_TREND || (a.page==UI_VOLT && voltage_raw())) && a.dialog!=CAL_RUN)
         result=meter_voltage_raw(raw.volts,now);
     else if(app_mode()==M_V)result=meter_voltage(raw.volts,now);
-    else if(a.page==UI_CONTACT)result=meter_contact(raw.u,raw.i);
+    else if(a.page==UI_CONTACT)result=meter_contact(raw.u,raw.i,
+        (cfg.tools.contact_options&CONTACT_RETURN) && a.run.phase==ARMED &&
+        !a.run.pending && !a.run.uncertain);
     else result=meter_feed(raw.u,raw.i,raw.j1,now);
     if(!apply_plan()){
         invalidate_reading(0);

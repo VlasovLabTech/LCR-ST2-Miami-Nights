@@ -42,6 +42,7 @@
 #scopeControl.warn{color:var(--warn);background:#30271b;border-color:#776035}
 #scopeFrames{color:var(--text);max-width:min(28vw,360px)}
 #scopeFrames.example{color:var(--warn)}
+#scopeFrames.aiFrame{color:var(--a);font-weight:700;font-variant-numeric:tabular-nums}
 #scopeSignal{color:var(--a);font:600 clamp(14px,1.15vw,17px) var(--mono)}
 #scopeSignal span{font-size:.87em;color:var(--mute);font-weight:400}
 #scopeDetails{margin-left:auto}

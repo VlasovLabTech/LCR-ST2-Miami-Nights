@@ -54,7 +54,7 @@ const ST2 = (() => {
       algorithm:ok && k===3?(f&32?'HYB':f&1024?'IQ':'FN'):'',
       phase:tool?phases[code%8]:'',events:tool?u(12):null,event_ms:get(d,tool&&!step),
       single_step:page===14?+step:null,open_seen:page===15?(code>>5)&1:null,
-      event_type:(page===14?['','FALL','RISE','']:['','LOW','HIGH','BREAK'])[edge],
+      event_type:page===15 && edge===1?'RETURN':(page===14?['','FALL','RISE','']:['','LOW','HIGH','BREAK'])[edge],
       raw_V:get(r,ok&&(trend||(tool&&page!==15))),trend_s:trend?x/1000:null,
       trace:trend?(z&32?'LIVE':['MIN/MAX','AVG'][z&1]):'',y_scale:trend?['AUTO','FIXED','REL'][(z>>1)&3]:'',
       watch:trend?['OFF','LINES','AUTO HOLD'][(z>>3)&3]:'',cursor_ms:get(d,trend),

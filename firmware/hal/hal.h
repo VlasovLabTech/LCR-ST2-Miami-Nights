@@ -6,12 +6,13 @@
 
 #define HAL_HZ 144000000u
 // HAL-only tag, never part of the estimator plan or saved settings.
-enum { LCR_PAIRED=3 };
+enum { LCR_PAIRED=3, CONTACT_FAST=4 };
 enum { HAL_PREV=1, HAL_NEXT=2, HAL_CENTER=4, HAL_HOLD=8, HAL_MENU=16 };
 bool hal_init(void); // before SysTick, with IRQs masked
 void hal_feed(void); // inherited watchdog
 unsigned hal_keys(void); // raw, remap PREV and NEXT if rotated
 bool hal_right(void); // true if tips on right, poll in foreground
+bool hal_right_paced(void (*service)(void)); // service between I2C bytes, SCL low
 bool hal_moved(void); // movement in the last successful axis poll
 typedef struct { int16_t xyz[3]; uint8_t address,valid; } HalMotion;
 HalMotion hal_motion(void);

@@ -74,6 +74,6 @@ void meter_dac(const MeterPlan *plan,uint16_t out[400]);
 const MeterResult *meter_feed(const uint16_t *u,const uint16_t *i,const uint16_t *j1,uint32_t ms);
 const MeterResult *meter_voltage_raw(float volts,uint32_t ms);
 const MeterResult *meter_voltage(float volts,uint32_t ms);
-const MeterResult *meter_contact(const uint16_t *u,const uint16_t *i);
+const MeterResult *meter_contact(const uint16_t *u,const uint16_t *i,unsigned returning);
 void meter_busy(uint32_t ms);
 #endif

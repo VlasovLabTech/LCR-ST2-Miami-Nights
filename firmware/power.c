@@ -71,6 +71,9 @@ static void check_battery(uint32_t now){
     if(!elapsed(now,a.batt_at,period))return;
 
     a.mv=hal_battery_mv();
+    // The battery uses the same ADC and restarts the pair schedule.
+    // Never bridge a RETURN or time an uninterrupted pulse across this gap.
+    if(a.page==UI_CONTACT && !cfg.tools.contact_slow)tool_gap();
     a.batt_at=now;
     a.refresh=1;
     if(a.mv<3600 && !external){

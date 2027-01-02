@@ -37,7 +37,7 @@ _Static_assert(sizeof workspace <= 16*1024,"shared capture RAM budget");
 TrendTrace *hal_trend_memory(void){return workspace.history;}
 static bool wave_wrapped;
 static volatile uint8_t ready,reader;
-static uint8_t writer,channel,blocks;
+static uint8_t writer,channel,blocks,dwell_blocks;
 // Pairs of U/I between probes. Count real pairs, independently of USB.
 static const uint8_t cadence[5]={1,1,5,10,16};
 static uint8_t interval,remaining;
@@ -278,6 +278,9 @@ static bool start_ac(void) {
     DAC(0)=0x1025;
     ADC(8)=0x10000301;
     writer=channel=blocks=0;
+    // CONTACT alone switches after two 10 kHz periods (200 us). Keep
+    // every regular RLC, diode and guarded acquisition on its original rate.
+    dwell_blocks=plan.side==CONTACT_FAST ? 1 : r->blocks;
     interval=plan.side==LCR_PAIRED ? cadence[plan.fi] : 0;
     remaining=1; // prime with one U/I pair after every plan or battery restart
     frames[0].marked=0;
@@ -305,6 +308,8 @@ bool hal_plan(const MeterPlan *p) {
         (p->ref!=100 && p->ref!=10000)) return false;
     if (p->wave==M_SINE && p->side==M_AC_J1 && p->fi!=2) return false;
     if (p->side==LCR_PAIRED && p->wave!=M_SINE) return false;
+    if (p->side==CONTACT_FAST && (p->fi!=3 || p->wave!=M_SINE || p->level!=1 ||
+        p->gu!=1 || p->gi!=1 || p->ref!=100 || p->amp || guard_mv))return false;
     if (p->wave!=M_SINE && p->wave!=M_DC &&
         (p->fi!=2 || p->gu!=1 || p->gi!=8 || p->ref!=100)) return false;
     plan=*p;
@@ -458,8 +463,8 @@ void DMA1_Channel1_IRQHandler(void) {
         }
         logical_n=0;
     }
-    if (++blocks<rates[plan.fi].blocks) {
-        if(quiet.on && channel==1 && remaining==1 && blocks+1==rates[plan.fi].blocks)
+    if (++blocks<dwell_blocks) {
+        if(quiet.on && channel==1 && remaining==1 && blocks+1==dwell_blocks)
             fast_schedule(half,blocks); // pre-arm first flat bank during I
         if(quiet.on && channel==2){
             if(blocks==quiet.sample_block){
@@ -567,7 +572,7 @@ bool hal_read(HalSample *s) {
     const Rate *r=&rates[plan.fi];
     if(!f->interval || f->marked)
         scope_ac(&plan,s,lut,r->points,r->adc_div*r->adc_period,
-                 r->dac_div*r->dac_period,r->blocks,f->interval ? f : NULL,
+                 r->dac_div*r->dac_period,dwell_blocks,f->interval ? f : NULL,
                  quiet.on ? (0x55000000u | (uint32_t)(hal_guard_warning()!=0)<<23 |
                              (uint32_t)quiet.sample_block<<16 | guard_ref16) : 0);
     return true;

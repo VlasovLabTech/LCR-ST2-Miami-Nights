@@ -24,7 +24,10 @@ typedef struct {
     int16_t low,high,start,stop; // signed hundredths of a volt
     uint16_t hyst,limit;         // hundredths of a volt, ohms
     uint8_t delay,break_delay,first,once,repeat;
+    // Former schema 5 padding. break_delay stays readable by 2.1.1.
+    uint8_t contact_slow,contact_short,contact_options;
 } ToolConfig;
+enum { CONTACT_RETURN=1, CONTACT_FIXED=2 };
 enum { Y_AUTO, Y_FIXED, Y_REL };
 enum { TRACE_FREE, TRACE_LINES, TRACE_TRIGGER };
 typedef struct {
@@ -35,7 +38,9 @@ enum { READY, SEEK, ARMED, ACTIVE, DONE, PAUSED };
 typedef struct {
     uint32_t events,since,duration;
     float base,peak,min,max;
-    uint8_t phase,stable,have,side,last_side,open,pending;
+    uint8_t phase,stable,have,side,last_side,open,pending,uncertain;
+    float base_lo,base_hi,base_sum;
+    uint8_t tenth;
 } ToolRun;
 typedef struct { uint8_t fi,level,left,right; } Tune;
 enum { REMOTE_FN, REMOTE_VL, REMOTE_IQ, REMOTE_HYB };
@@ -198,6 +203,7 @@ void trend_report(Report *p);
 unsigned watch_delay_ms(void);
 void tool_sample(const MeterResult *v,uint32_t now);
 void tool_gap(void);
+float contact_limit(void);
 void tool_stop(void);
 void tool_control(unsigned key);
 bool tool_sane(const ToolConfig *t);

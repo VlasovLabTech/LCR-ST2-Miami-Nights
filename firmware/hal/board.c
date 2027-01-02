@@ -123,6 +123,7 @@ static void pwm(void) {
 #define SCL 10
 #define SDA 11
 static uint8_t sensor;
+static void (*motion_service)(void);
 static HalMotion motion;
 HalMotion hal_motion(void) { return motion; }
 static void i2c_pin(unsigned bit,bool v) {
@@ -144,7 +145,9 @@ static bool i2c_bit(bool out) {
 }
 static bool send_byte(uint8_t v) {
     for (unsigned m=128;m;m>>=1) i2c_bit((v & m)!=0);
-    return !i2c_bit(1);
+    bool ok=!i2c_bit(1);
+    if(motion_service)motion_service();
+    return ok;
 }
 static bool sensor_write(uint8_t reg,uint8_t v) {
     i2c_start();
@@ -165,6 +168,7 @@ static bool sensor_read(uint8_t reg,uint8_t *p,unsigned n) {
             for (unsigned b=0;b<8;++b) x = 2*x + i2c_bit(1);
             *p++ = x;
             i2c_bit(n==0);
+            if(motion_service)motion_service();
         }
     }
     i2c_stop();
@@ -238,6 +242,13 @@ bool hal_right(void) {
     int value=xyz[sensor==0x1e];
     if (value < -700) right=true;
     if (value > 700) right=false;
+    return right;
+}
+
+bool hal_right_paced(void (*service)(void)){
+    motion_service=service;
+    bool right=hal_right();
+    motion_service=NULL;
     return right;
 }
 

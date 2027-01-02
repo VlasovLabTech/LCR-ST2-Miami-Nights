@@ -75,10 +75,8 @@ static int change_range(float z){
 
 /* 1.5.5 FFT-free path: one period from sample 50, half-period absolute
    deviations, in-phase and +90-degree displaced correlation. */
-static float stock(const u16 *u,const u16 *i,unsigned n,float *phase){
-    unsigned su=0,si=0;
-    u+=50;i+=50;
-    for(unsigned k=0;k<n;k++){su+=u[k];si+=i[k];}
+static inline __attribute__((always_inline)) float stock_half(const u16 *u,const u16 *i,
+        unsigned n,float *phase,unsigned su,unsigned si){
     float mu=(float)su/n,mi=(float)si/n;
     float au=0,ai=0,a=0,b=0;
     for(unsigned k=0;k<n/2;k++){
@@ -88,6 +86,12 @@ static float stock(const u16 *u,const u16 *i,unsigned n,float *phase){
     }
     *phase=(a==0 && b==0)?0:-atan2f(b,a);
     return ai>0?(au*m.p.gi*m.p.ref)/(ai*m.p.gu):1e12f;
+}
+static float stock(const u16 *u,const u16 *i,unsigned n,float *phase){
+    unsigned su=0,si=0;
+    u+=50;i+=50;
+    for(unsigned k=0;k<n;k++){su+=u[k];si+=i[k];}
+    return stock_half(u,i,n,phase,su,si);
 }
 
 #include "fundamental.inc"
@@ -268,21 +272,50 @@ static const MeterResult *convert(float mag,float phi,float re,float im,int path
     return r;
 }
 
-/* A dedicated passive-contact test. Fixed 1 kHz, 0.6 V, 100 ohms, U1/I1.
+/* A dedicated passive-contact test. 1 or 10 kHz, 0.6 V, 100 ohms, U1/I1.
  * One settled U/I pair per observation. Avoid an AGC change or a trimmed
  * mean suppressing a break. No current is OPEN only with drive present. */
-const MeterResult *meter_contact(const u16 *u,const u16 *i){
+const MeterResult *meter_contact(const u16 *u,const u16 *i,unsigned returning){
+    // The correlator needs exactly the first half-period of I plus
+    // the sum over the full period. Preserve both at full precision.
+    static u16 last_i[100];
+    static unsigned saved,previous_sum;
+    unsigned prior=saved;
+    bool reverse=false;
+    saved=0;
     if(m.skip){--m.skip;return NULL;}
-    if(!u || !i || m.mode!=M_R || m.p.fi!=2 || m.p.level!=1 ||
-       m.p.gu!=1 || m.p.gi!=1 || m.p.ref!=100)return fault(M_BUSY);
+    if(!u || !i || m.mode!=M_R || (m.p.fi!=2 && m.p.fi!=3) || m.p.level!=1 ||
+       m.p.wave!=M_SINE || m.p.side || m.p.gu!=1 || m.p.gi!=1 || m.p.ref!=100)
+        return fault(M_LIMIT);
+    // The short CONTACT dwell leaves exactly two periods. Ignore the
+    // entire first one after switching U/I and use the final 100 us.
+    if(m.p.fi==3){u+=150;i+=150;}
     Span su=span(u,50,250),si=span(i,50,250);
     if(clipped(su) || clipped(si))return fault(M_LIMIT);
-    if(si.hi-si.lo<32)return fault(su.hi-su.lo>=128 ? M_OPEN:M_BUSY);
-    float phi;
-    float mag=stock(u,i,200,&phi);
+    // A brief reconnection can cover I[n-1] and U[n] only. These are
+    // adjacent windows, also two whole cycles apart. Require a current
+    // pulse starting from OPEN. Never reuse it across gaps or after a hit.
+    if(returning && m.p.fi==3){
+        unsigned swing=si.hi-si.lo;
+        if(prior && swing*2<=prior && (unsigned)(su.hi-su.lo)*2<prior){
+            reverse=true;
+        }else if(m.out.status==M_OPEN && swing>=128){
+            memcpy(last_i,i+50,sizeof last_i);
+            previous_sum=0;
+            for(unsigned k=50;k<250;k++)previous_sum+=i[k];
+            saved=swing;
+        }
+    }
+    if(!reverse && si.hi-si.lo<32)return fault(su.hi-su.lo>=128 ? M_OPEN:M_BUSY);
+    float phi,mag;
+    if(reverse){
+        unsigned sum=0;
+        for(unsigned k=50;k<250;k++)sum+=u[k];
+        mag=stock_half(u+50,last_i,200,&phi,sum,previous_sum);
+    }else mag=stock(u,i,200,&phi);
     if(!(mag<1e6f))return fault(M_OPEN);
     unsigned k;
-    float z=correction(mag,cal?cal->z[7]:nodes,&k);
+    float z=correction(mag,cal?cal->z[5*m.p.level+m.p.fi]:nodes,&k);
     m.out=(MeterResult){.mode=M_R,.status=M_OK,.value=z,.raw=z,.z=z,.uncal=mag,
         .rs=z*fabsf(cosf(phi)),.r=z*fabsf(cosf(phi)),.x=z*sinf(phi)};
     return &m.out;

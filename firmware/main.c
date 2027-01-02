@@ -8,10 +8,12 @@ static void pump(void){
 }
 int ui_write_line(unsigned x,unsigned y,const uint16_t *pixels,unsigned n){
     bool ok=hal_lcd(x,y,pixels,n);
-    if(!(y&3))pump();
+    // Four LCD lines can outlast the 400 us CONTACT pair.
+    if(!(y&3) || (a.page==UI_CONTACT && !cfg.tools.contact_slow))pump();
     return ok;
 }
 static bool sensed;
+static void contact_poll(void){app_acquire(ticks);}
 static void outputs(uint32_t now){
     bool right=opt(GRIP)?opt(GRIP)==2:sensed;
     if(a.right!=right){
@@ -63,7 +65,10 @@ void app_run(void){
         // Lowest foreground priority. Acquisition IRQs remain enabled.
         if(elapsed(now,grip_at,MOTION_MS)){
             grip_at=now;
-            sensed=hal_right();
+            // A whole bit-banged motion read can span several 400 us pairs.
+            // Service the ADC only, never re-enter keys, I2C or the USB loop.
+            sensed=a.page==UI_CONTACT && !cfg.tools.contact_slow && !a.sleeping ?
+                hal_right_paced(contact_poll) : hal_right();
             if(hal_moved())app_motion(now);
             continue;
         }

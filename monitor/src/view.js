@@ -109,7 +109,7 @@ function drawMeter(r) {
   if(r.guard_mV) aux=[[tr('Last sample'),number(r.guard_c,5)+' '+tr('mV')],[tr('Threshold'),r.guard_mV+' '+tr('mV')]];
   else if(r.page==='SORTING') aux=[[tr('Nom.'),shortNum(r.nominal,r.unit)],[tr('Tolerance'),'±'+number(r.tolerance_pct)+' %'],[tr('Total'),r.count],[tr('Frequency'),shortNum(r.frequency_Hz,'Hz')]];
   else if(r.phase) aux=[[tr('Events'),r.events],[tr('Time'),r.single_step?'1 STEP':shortNum(r.event_ms,'ms')],
-    [r.page==='CONTACT'?tr('Baseline'):tr('Min.'),shortNum(r.minimum,modeUnit(r))],[tr('Max.'),r.open_seen?'OPEN':shortNum(r.maximum,modeUnit(r))]];
+    [r.page==='CONTACT' && r.event_type!=='RETURN'?tr('Baseline'):tr('Min.'),shortNum(r.minimum,modeUnit(r))],[tr('Max.'),r.open_seen?'OPEN':shortNum(r.maximum,modeUnit(r))]];
   else if(mode==='D') {
     const side=valid && r.reverse!=null?((r.reverse===0)!==!!r.tips_right?tr('Top'):tr('Bottom')):'—';
     aux=[['IF',valid?shortNum(r.IF_A,'A'):'—','IF_A'],['IR',valid?shortNum(r.IR_A,'A'):'—','IR_A'],

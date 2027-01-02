@@ -784,7 +784,7 @@ static void instrument(const UiView *v)
             if(v->unit[0])text(v->unit,18+width(v->value,4),53,14,3,1,LEFT);
         }
         slash(208,40,2,37,3,10);
-        center(t?"INPUT":v->page==UI_CONTACT?"BREAKS":"EVENTS",261,40,5,2,0);
+        center(t?"INPUT":v->page==UI_CONTACT?(v->tool.find?"RETURNS":"BREAKS"):"EVENTS",261,40,5,2,0);
         if(t || width(v->tool.count,3)>105)readout(v->tool.count,261,60,10,CENTER);
         else center(v->tool.count,260,58,10,3,1);
     }else if(y<104){
@@ -975,9 +975,9 @@ static int render_frame(const UiView *v)
             v->tool.ink!=prev.tool.ink || v->tool.sound!=prev.tool.sound ||
             strcmp(v->status,prev.status);
         int main_change=full || strcmp(v->value,prev.value) || strcmp(v->unit,prev.unit) ||
-            strcmp(v->tool.count,prev.tool.count);
+            v->tool.find!=prev.tool.find || strcmp(v->tool.count,prev.tool.count);
         int footer_change=full || memcmp(v->field,prev.field,sizeof v->field) ||
-            strcmp(v->mode,prev.mode) || strcmp(v->tool.duration,prev.tool.duration);
+            v->tool.find!=prev.tool.find || strcmp(v->mode,prev.mode) || strcmp(v->tool.duration,prev.tool.duration);
         int keys_change=full || strcmp(v->tool.action,prev.tool.action);
         for(y=0;y<H;y++){
             if(!(y<30?head_change:y<86?main_change:y<104?full ||

@@ -47,8 +47,11 @@ static void option_text(char *dst,unsigned k,int x){
     else if(k==SPAN)strcpy(fixed(dst,trend_spans[x],3)," V");
     else if(k==TRIGGER)strcpy(dst,watch_mode[x]);
     else if(k==LIMIT)strcpy(fixed(dst,x,0)," Ω");
+    else if(k==CONTACT_FREQ)strcpy(dst,x?"10 kHz":"1 kHz");
+    else if(k==FIND_CONTACT)strcpy(dst,x?"RETURN":"BREAK");
+    else if(k==RISE)strcpy(dst,x?"2X BASE":"OFF");
     else if(k==DELAY || k==BREAK_DELAY){
-        if(x)strcpy(fixed(dst,delays[x],0)," ms");
+        if(x)strcpy(fixed(dst,k==BREAK_DELAY?break_ms(x):delays[x],0)," ms");
         else strcpy(dst,"INSTANT");
     }else if(k==VOLUME){
         if(x)strcpy(fixed(dst,x*10,0),"%");
@@ -72,6 +75,10 @@ static void setup_view(UiView *v){
         else if(k==TREND_LPF)strcpy(v->dialog.line2,a.edit_value==1?"TAU 5 ms":a.edit_value?"TAU 10 ms":"NO SMOOTHING");
         else if(k==PLOT)strcpy(v->dialog.line2,a.edit_value==TRACE_LIVE?"LATEST VOLTAGE":
             a.edit_value==TRACE_AVG?"MEAN VOLTAGE":"RAW PEAKS");
+        else if(k==CONTACT_FREQ)strcpy(v->dialog.line2,a.edit_value?"0.4 ms PER PAIR":"4 ms PER PAIR");
+        else if(k==BREAK_DELAY)strcpy(v->dialog.line2,cfg.tools.contact_slow?"4 ms PER PAIR":"0.4 ms PER PAIR");
+        else if(k==FIND_CONTACT)strcpy(v->dialog.line2,a.edit_value?"OPEN TO CLOSED":"CLOSED TO OPEN");
+        else if(k==RISE)strcpy(v->dialog.line2,a.edit_value?"MIN RISE 0.5 Ω":"LIMIT ONLY");
         else if(k==Y_DIV)strcpy(v->dialog.line2,"AUTO OR ZERO CENTERED");
         else if(k==GAIN)strcpy(v->dialog.line2,"J1 INPUT GAIN");
         else if(k==SYNC)strcpy(v->dialog.line2,"AUTO MIDPOINT");
@@ -97,21 +104,23 @@ static void setup_view(UiView *v){
 void tool_view(UiView *v){
     bool c=a.page==UI_CONTACT,timer_page=a.page==UI_TIMER;
     const ToolConfig *t=&cfg.tools;
+    bool find=c && (t->contact_options&CONTACT_RETURN);
     const ToolRun *r=&a.run;
     strcpy(v->title,a.page==UI_VOLT?"VOLTAGE":a.page==UI_SCOPE?"SCOPE":a.page==UI_TREND?"TREND":c?"CONTACT":timer_page?"TIMER":"WATCH");
     if(a.dialog){setup_view(v);return;}
     const char *status="READY";
     switch(r->phase){
-    case SEEK:status=c?"CLOSE":"WAIT";break;
+    case SEEK:status=find?"OPEN":c?"CLOSE":"WAIT";break;
     case ARMED:status="ARMED";break;
-    case ACTIVE:status=c?"BREAK":timer_page?"RUN":r->side==BELOW?"LOW":"HIGH";break;
+    case ACTIVE:status=find?"FOUND":c?"BREAK":timer_page?"RUN":r->side==BELOW?"LOW":"HIGH";break;
     case DONE:status="DONE";break;
     case PAUSED:status="STOP";break;
     }
     strcpy(v->status,!a.source?"NO CAL":a.held?"HOLD":status);
-    v->tool.ink=!a.source?7:a.held?9:r->phase==ACTIVE?(timer_page?14:7):
+    v->tool.ink=!a.source?7:a.held?9:r->phase==ACTIVE?(find?15:timer_page?14:7):
         r->phase==DONE?9:r->phase==ARMED?15:5;
     v->tool.sound=cfg.opt[SOUND] && cfg.profile>=AUDIO_A;
+    v->tool.find=find;
     strcpy(v->tool.action,a.held?"HOLD":monitoring()?"PRESS STOP":
            r->phase==READY?"PRESS START":"PRESS RESET");
     char count[12],num[12]={0},unit[8]={0};
@@ -119,7 +128,9 @@ void tool_view(UiView *v){
     else fixed(count,r->events,0);
     bool timed=r->events || r->phase==ACTIVE;
     if(timer_page && r->events && !r->duration && r->phase!=ACTIVE)strcpy(num,"1 STEP");
-    else if(timed)duration(r->duration,num,unit);
+    else if(c && timed && r->tenth && r->duration<100){
+        fixed(num,r->duration*10+r->tenth,1);strcpy(unit,"ms");
+    }else if(timed)duration(r->duration,num,unit);
     else strcpy(num,"--");
     const char *wait=a.live.status==M_OPEN?"OPEN":a.live.status==M_LIMIT?"OL":"--";
     bool good=valid_result();
@@ -155,10 +166,19 @@ void tool_view(UiView *v){
     strcpy(v->label[0],c?"BASE":"MIN");strcpy(v->label[1],"MAX");
     strcpy(v->field[0],"--");strcpy(v->field[1],"--");
     if(c){
-        strcpy(v->tool.limits,"LIMIT ");
-        option_text(v->tool.limits+6,LIMIT,t->limit);
-        strcat(v->tool.limits,t->once?"   FIRST":"   ALL");
-        if(r->have){
+        _Static_assert(sizeof("LIM 99.99Ω 10 kHz FIRST")<=sizeof v->tool.limits,"CONTACT limits");
+        float trip=find?.8f*t->limit:contact_limit();
+        unsigned value=(unsigned)(trip*100+.5f);
+        unsigned places=value%100==0?0:value%10==0?1:2;
+        strcpy(v->tool.limits,find?"AT ":"LIM ");
+        char *end=fixed(v->tool.limits+(find?3:4),value/(places==2?1:places?10:100),places);
+        strcpy(end,t->contact_slow?"Ω 1 kHz ":"Ω 10 kHz ");
+        strcat(v->tool.limits,t->once?"FIRST":"ALL");
+        if(find){
+            strcpy(v->label[0],"MIN");strcpy(v->label[1],"LIMIT");
+            if(r->have)ohms(v->field[0],r->base);
+            ohms(v->field[1],t->limit);
+        }else if(r->have){
             ohms(v->field[0],r->base);
             if(r->open)strcpy(v->field[1],"OPEN");
             else ohms(v->field[1],r->peak);

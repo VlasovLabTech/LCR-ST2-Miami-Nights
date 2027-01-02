@@ -28,6 +28,9 @@ const ScopeData=(()=>{
     check(metadata.every(k=>Number.isSafeInteger(f[k]) && f[k]>=0 && f[k]<=0xffffffff));
     const dc=f.wave===4, n=dc?32:400;
     check(f.fi<5 && f.level<4 && f.wave<=4 && f.mode<6 && [100,10000].includes(f.ref));
+    const contact=f.side===4;
+    if(contact)check(f.mode===1 && !f.wave && f.fi===3 && f.level===1 &&
+      f.gu===1 && f.gi===1 && f.ref===100 && !f.J1.length && !f.amp);
     if(f.lab || f.side===3){
       check([1,2].includes(f.lab) && f.side===3 && !f.wave && f.mode<=3 && f.jgain===f.lab-1);
       check(f.interval===[1,1,5,10,16][f.fi] && !!f.J1.length===(f.lab===2) && !!f.tail===(f.blocks>1));
@@ -42,7 +45,7 @@ const ScopeData=(()=>{
       check(!f.DAC.length && !f.step && !f.dacStep && f.hz===1000 && f.refSum<=20*65535);
       check(f.times.length===n && f.times[0]===0 && f.times.every((t,i)=>Number.isInteger(t) && t<=3500 && (!i||t>=f.times[i-1])) && f.times.at(-1)>0);
     }else{
-      check(f.hz===144000000 && f.step===[7200,6000,720,72,36][f.fi] && f.blocks===[1,1,1,5,21][f.fi]);
+      check(f.hz===144000000 && f.step===[7200,6000,720,72,36][f.fi] && f.blocks===(contact?1:[1,1,1,5,21][f.fi]));
       check(!f.DAC.length || f.DAC.length===[400,400,400,200,36][f.fi] && f.dacStep*f.DAC.length*ST2.frequencies[f.fi]===f.hz);
     }
     const tag=(f.refSum>>>24).toString(16).padStart(2,'0');
