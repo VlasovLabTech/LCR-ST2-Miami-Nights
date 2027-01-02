@@ -330,6 +330,8 @@ body:has(.chart.full){overflow:hidden}
 #channelB{color:var(--b)}
 #channelB.off{color:var(--mute)}
 #plotState{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+#plotState .profileCount{color:var(--warn);font:12px var(--mono);overflow-wrap:anywhere}
+#plotState .profileCount .amount{display:inline;font:inherit;margin:0}
 #plotState.live .dot{color:var(--green)}
 #plotState button{min-height:28px;font-size:13px}
 .plotBody{margin:0 14px 4px;position:relative;min-height:155px;flex:1}
@@ -1580,6 +1582,8 @@ const scopeWindows = {
 };
 // English source strings are the keys. Never translate user data or wire fields.
 const russian=new Map([
+  ["Statistics for bright segments only","Статистика только по ярким участкам"],
+  ["Different settings","Разные настройки"],
   ["Check the signal","Проверьте сигнал"],
   ["RESET keeps both FNIRSI tables and the built-in corrections, but clears USER calibration. CAL TX exports only FACTORY and WORKING.", "RESET сохраняет обе таблицы FNIRSI и встроенные поправки, но удаляет пользовательскую калибровку USER. Через CAL TX можно выгрузить только FACTORY и WORKING."],
   ["Waiting for CAL TX", "Ожидание CAL TX"],
@@ -2349,6 +2353,11 @@ function seriesKey(r) {
   return [r.page,r.mode,currentMode(r),modeUnit(r),r.frequency_Hz,r.level_V,r.speed,r.method,r.calibration,
     r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL')].join('|');
 }
+// A track spans this physical quantity for the whole session. Profiles
+// within it share a scale but have independent statistics.
+const trackKey = r=>currentMode(r)+'|'+modeUnit(r);
+const profileKey = r=>[seriesKey(r),+has(r,'VL_ACTIVE'),+has(r,'CONT'),
+  +(currentMode(r)==='R' && has(r,'EST'))].join('|');
 const measuredPages=['LCR','D','VOLTAGE','SWEEP','SORTING','WATCH','TIMER','CONTACT','TREND','SCOPE'];
 const dataOnly = r=>r.fresh && finite(r.value) && measuredPages.includes(r.page) && r.detected!=='AUTO' && !r.sleep;
 class Session {
@@ -2356,6 +2365,9 @@ class Session {
     this.title=title; this.origin=origin; this.rows=[]; this.events=[]; this.notes=[]; this.fresh=[];
     this.start=new Date().toISOString();
     this.lastKey=''; this.series=0;
+    this.tracks=new Map(); this.profiles=new Map();
+    this.lastContact=new Map();
+    this.strokeBreak=true;
   }
   get last() {return this.rows.at(-1);}
   add(r,breakBefore=false) {
@@ -2363,12 +2375,23 @@ class Session {
     const prev=this.last;
     let delta=prev?(r.ms-prev.ms)>>>0:0;
     const restart=!!prev && r.ms<prev.ms && delta>0x7fffffff;
-    if (restart) delta=100;
+    // Bridge a reboot with the actual arrival times if available. A raw
+    // HID file may not have them. Keep both endpoints and leave a path break.
+    if (restart) {
+      const elapsed=Date.parse(r.time_local)-Date.parse(prev.time_local);
+      delta=finite(elapsed) && elapsed>0 ? elapsed : 0;
+    }
     r.t=prev?prev.t+delta:0;
     r.i=this.rows.length;
     r.cut=+(breakBefore || restart || !!r.cut);
     r.gap=r.cut || delta>1500 || (r.v_filter_off===1 && delta>35);
-    r.fresh=ST2.isFresh(r,restart?null:prev) && r.fresh!==0?1:0;
+    const contact=contactPlot(r);
+    r.fresh=ST2.isFresh(r,restart?null:prev) && r.fresh!==0 && !has(r,'STALE')?1:0;
+    // The device publishes LCR snapshots every 100 ms. Its measurement
+    // sequence can advance several times per publication, even without loss.
+    const missing=r.cut || (r.strokeBefore??(delta>175));
+    if(!contact || missing || r.status!=='OK' || r.sleep || r.hold ||
+       has(r,'STALE') || !finite(r.value) || r.detected==='AUTO')this.strokeBreak=true;
     const event=(label,trigger=false)=>this.events.push({i:r.i,label,trigger});
     if (r.cut) event(()=>restart?tr('Timer reset'):tr('Stream gap'));
     else if(r.gap) event(()=>tr('Pause ') + clock(delta,1));
@@ -2382,7 +2405,6 @@ class Session {
     if (r.guard_mV && !prev?.guard_mV) event(()=>tr('External voltage')+' · '+number(r.guard_c,5)+' '+tr('mV'),true);
     else if (!r.guard_mV && r.status!==prev?.status && ['OPEN','LIMIT'].includes(r.status)) event(r.status);
     if (r.note) this.notes.push(r.i);
-    const contact=contactPlot(r);
     if (restart || (r.cut && !contact) || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
       .some(k=>prev[k]!==r[k])) ||
       (r.page!=='SWEEP' && ((prev && prev.frequency_Hz!==r.frequency_Hz) ||
@@ -2397,7 +2419,33 @@ class Session {
     r.series=this.series;
     // Keep an index, not a copy of the old value. The meter, log and CSV
     // still show OPEN/BUSY, even when browsing an older part of a recording.
-    r.plotAt=contact && this.lastKey && !dataOnly(r) ? this.fresh.at(-1) : r.i;
+    r.plotAt=r.i;
+    r.track=r.profile=null;
+    r.stroke=false;
+    if(contact && dataOnly(r)){
+      const key=trackKey(r),settings=profileKey(r);
+      if(!this.tracks.has(key))this.tracks.set(key,r.i);
+      if(!this.profiles.has(settings))this.profiles.set(settings,r.i);
+      r.track=this.tracks.get(key);
+      r.profile=this.profiles.get(settings);
+      r.stroke=this.strokeBreak || prev?.profile!==r.profile || has(r,'NEW') ||
+        (currentMode(r)==='D' && prev?.reverse!==r.reverse);
+      this.strokeBreak=false;
+      this.lastContact.set(r.mode,r.i);
+    }else if(contact){
+      // A BUSY/OPEN snapshot can already carry the *next* VL tune and
+      // lack a detected mode or unit. Keep the last actual reading.
+      r.plotAt=this.lastContact.get(r.mode)??r.i;
+      const sample=this.rows[r.plotAt];
+      if(sample && !this.strokeBreak){
+        if(r.seq!==sample.seq || trackKey(r)!==trackKey(sample) || profileKey(r)!==profileKey(sample))
+          this.strokeBreak=true;
+        else r.profile=sample.profile; // repeated publication of the same sample
+      }
+    }else if(!measuredPages.includes(r.page)){
+      const last=this.rows[this.fresh.at(-1)];
+      if(last && contactPlot(last))r.plotAt=last.i;
+    }
     this.rows.push(r);
     return r;
   }
@@ -2415,6 +2463,16 @@ class Session {
     }
     if (nearest && lo && t-this.rows[lo-1].t<this.rows[lo].t-t) lo--;
     return lo;
+  }
+  // Upper bound includes every packet with this timestamp, only up to the
+  // selected row. An index from atTime() would pick the *first* equal time.
+  throughTime(t,last) {
+    let lo=0, hi=last+1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(this.rows[mid].t<=t)lo=mid+1;else hi=mid;
+    }
+    return lo-1;
   }
   static load(meta,rows) {
     const s=new Session(meta.title,meta.origin);
@@ -2440,8 +2498,14 @@ function quote(s) {
 }
 function csv(rows,source) {
   const columns=rows.some(row=>row.guard_mV)?[...ST2.keys,...ST2.guardFields]:ST2.keys;
-  const lines=[[...columns,'source','break_before','note'].join(';')];
-  for (const r of rows) lines.push([...columns.map(k=>quote(r[k])),quote(source),r.cut||0,quote(r.note)].join(';'));
+  // A filtered CSV omits both OPEN packets and harmless repeats. Store
+  // stroke boundaries separately from a USB interruption (break_before).
+  const sparse=rows.some((r,i)=>r.strokeBefore!=null || (i && r.track!=null && r.i!==rows[i-1].i+1));
+  const lines=[[...columns,'source','break_before',...(sparse?['stroke_before']:[]),'note'].join(';')];
+  for (const r of rows) {
+    const stroke=sparse?[r.track==null?'':+r.stroke]:[];
+    lines.push([...columns.map(k=>quote(r[k])),quote(source),r.cut||0,...stroke,quote(r.note)].join(';'));
+  }
   return '\uFEFF'+lines.join('\r\n')+'\r\n';
 }
 function* parseCSV(text) {
@@ -2466,6 +2530,7 @@ function readCSV(text,title) {
   ST2.valid(header && new Set(header).size===header.length && need.every(k=>header.includes(k)),tr('Select an ST2B CSV file with semicolon separators.'));
   const indexes=[...ST2.keys,...ST2.guardFields].map(k=>[k,header.indexOf(k)]).filter(x=>x[1]!==-1);
   const mark=header.indexOf('note'), gap=header.indexOf('break_before'), origin=header.indexOf('source');
+  const stroke=header.indexOf('stroke_before');
   for(const fields of reader) {
     const row={}, n=s.rows.length+2;
     const check=ok=>ST2.valid(ok,tr('Invalid data on line ')+n+'.');
@@ -2483,6 +2548,10 @@ function readCSV(text,title) {
       [0,1,2,3].includes(row.scope_flags) && Math.abs(row.scope_Hz-4e7/ST2.divUs[row.scope_div])<1);
     if(row.v_filter_off!=null)check(row.page==='VOLTAGE' && row.v_filter_off===1);
     if(row.guard_mV!=null)check(ST2.isGuard(row,-row.guard_mV,row.guard_ref,row.guard_a,row.guard_b,row.guard_c));
+    if(stroke>=0 && fields[stroke]!==''){
+      check(['0','1'].includes(fields[stroke]));
+      row.strokeBefore=Number(fields[stroke]);
+    }
     if(fields[origin]==='demo') s.origin='demo';
     if (mark>=0) row.note=fields[mark].replace(/^'(?=\s*[=+@-])/,'').slice(0,180);
     if (!['OK','MEM','ADJ'].includes(row.status)) row.value=null;
@@ -2708,20 +2777,21 @@ const plot = (() => {
     hover=drag=anchor=null;
     tip.hidden=true;
   }
+  let regularWindow=opts.seconds;
   function choose(r) {
     const choices=channels(r);
     const key=[r.page,currentMode(r),modeUnit(r),r.v_filter_off,r.trend_s].join('/');
     if(opts.configKey!==key) {
+      if(opts.seconds!==2)regularWindow=opts.seconds;
       reset();opts.configKey=key;
-      if(r.v_filter_off || r.trend_s===2)opts.seconds=2;
-      else if(opts.seconds===2)opts.seconds=60;
+      opts.seconds=r.v_filter_off || r.trend_s===2?2:regularWindow;
     }
     const a=choices.find(x=>x.key===opts.a) || choices[0];
     const secondary=currentMode(r)==='R'?'X_ohm':choices[1]?.key==='battery_mV'?null:choices[1]?.key;
     const b=choices.find(x=>x.key===(opts.b==='auto'?secondary:opts.b) && x.key!==a.key);
     return [a,b].filter(Boolean);
   }
-  function makeAxis(ch,vs,id,dual) {
+  function makeAxis(ch,vs,id,dual,active=null) {
     const s=stats(vs);
     const unit=scaleFor(s.n?Math.max(Math.abs(s.max),Math.abs(s.min)):0,ch.unit);
     const span=(s.span || Math.abs(s.mean||0)*0.004 || 1)* (dual?2.16:1.35);
@@ -2729,7 +2799,9 @@ const plot = (() => {
     let high=(s.mean||0)+span*pos,low=high-span;
     if(s.n) {high=Math.max(high,s.max+span*0.055);low=Math.min(low,s.min-span*0.055);}
     if (id===0 && opts.fixed) [low,high]=opts.fixed;
-    return {ch,low,high,...unit,s,vs,color:colors[id]};
+    // Scale all visible strokes together, count only comparable readings.
+    const summary=active?stats(vs.filter((_,i)=>active[i])):s;
+    return {ch,low,high,...unit,s:summary,total:s.n,vs,color:colors[id]};
   }
   function tickText(v,diff) {
     const p=bounds(1-Math.floor(Math.log10(Math.abs(diff)||1)),0,7);
@@ -2746,10 +2818,11 @@ const plot = (() => {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const chosen=choose(r);
     const end=opts.zoom?.[1]??r.t;
-    const start=opts.zoom?.[0]??Math.max(0,Math.min(end-1000,s.rows[r.series].t),opts.seconds?end-opts.seconds*1000:0);
+    const first=r.track??r.series;
+    const start=opts.zoom?.[0]??Math.max(0,Math.min(end-1000,s.rows[first].t),opts.seconds?end-opts.seconds*1000:0);
     const stop=Math.max(end,start+1);
-    let from=Math.max(r.series,s.atTime(start));
-    const until=Math.min(r.i,s.atTime(end)),sweep=r.page==='SWEEP';
+    let from=Math.max(first,s.atTime(start));
+    const until=s.throughTime(end,r.i),sweep=r.page==='SWEEP';
     if(sweep) {
       let key=null;
       for(let i=until;i>=from;i--) {
@@ -2760,19 +2833,21 @@ const plot = (() => {
       }
     }
     const data=[];
-    let gap=true;
+    let gap=true,mixed=false;
     for(let i=from;i<=until;i++) {
       const row=s.rows[i];
       if(row.t>stop) break;
+      if(r.track!=null && row.track!==r.track)continue;
       if(row.gap) gap=true;
       if(sweep && row.frequency_Hz!==opts.sweepHz) continue;
       if(row.status!=='OK' || row.hold || row.sleep) gap=true;
       if(!dataOnly(row)) continue;
-      if(contactPlot(row) && (has(row,'NEW') ||
-        (row.detected==='D' && row.reverse!==data.at(-1)?.row.reverse))) gap=true;
-      data.push({row,breakBefore:gap});gap=false;
+      const active=r.track==null || row.profile===r.profile;
+      if(!active)mixed=true;
+      data.push({row,active,breakBefore:gap || row.stroke});gap=false;
     }
-    const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1));
+    const active=mixed?data.map(p=>p.active):null;
+    const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1,active));
     if(!opts.fixed && axes.length===2 && chosen.some(c=>c.key==='raw_V') && chosen.some(c=>c.key==='value')) {
       const {low,high}=makeAxis(chosen[0],axes[0].vs.concat(axes[1].vs),0,false);
       axes.forEach(a=>Object.assign(a,{low,high}));
@@ -2792,7 +2867,7 @@ const plot = (() => {
     const y=(axis,v)=>bottom-(v-axis.low)/(axis.high-axis.low)*(bottom-top);
     const slots=Math.max(2,Math.floor((right-l)/(small?77:92)));
     const xticks=[12,10,6,5,4,3,2].find(i=>i<=slots);
-    geometry={s,r,paused,axes,data,top,bottom,l,right,width,height,x,y,time,start,stop,font,xticks,yTicks};
+    geometry={s,r,paused,axes,data,first,mixed,top,bottom,l,right,width,height,x,y,time,start,stop,font,xticks,yTicks};
     paint();
     return geometry;
   }
@@ -2858,18 +2933,31 @@ const plot = (() => {
       const p=data[i], v=axis.vs[i];
       if(p.breakBefore || !finite(v)) {flush();finish();}
       if(!finite(v)) continue;
+      if(!count && !bucket.length)ctx.globalAlpha=p.active?1:.55;
       const xx=x(p.row.t),bin=Math.floor(xx);
       if(bin!==px) flush();
       px=bin; bucket.push({x:xx,y:y(axis,v)});
     }
     flush();finish();
+    ctx.globalAlpha=1;
     // Only stamp received samples. A missing raw-V publication breaks the path.
     if(geometry.r.v_filter_off && data.length*3<right-l){
       data.forEach((p,i)=>{if(finite(axis.vs[i]))dot(x(p.row.t),y(axis,axis.vs[i]),c,1.9);});
     }
     if (opts.mean && axis.s.n) {
       const pos=y(axis,axis.s.mean);
-      line(l,pos,right,pos,c+'af',1,[6,6]);
+      if(!geometry.mixed)line(l,pos,right,pos,c+'af',1,[6,6]);
+      else {
+        let start=null;
+        for(let i=0;i<data.length;i++){
+          if(!data[i].active || !finite(axis.vs[i]))continue;
+          const here=x(data[i].row.t);
+          start??=here;
+          if(!data[i+1] || data[i+1].breakBefore || !finite(axis.vs[i+1])){
+            line(start,pos,Math.max(here,start+2),pos,c+'af',1,[6,6]);start=null;
+          }
+        }
+      }
     }
     ctx.restore();
     if(end && end.y>=top && end.y<=bottom) {
@@ -2886,7 +2974,7 @@ const plot = (() => {
       const yy=Math.round(top+(bottom-top)*i/yTicks-0.5)+0.5;
       if(opts.grid || i===0 || i===yTicks) line(l,yy,right,yy,'#38285a');
       axes.forEach((axis,j)=>{
-        if(axis.s.n) text(axis.labels[i],j?width-1:0,yy,axis.color,j?'right':'left',(j?width-right:l)-6);
+        if(axis.total) text(axis.labels[i],j?width-1:0,yy,axis.color,j?'right':'left',(j?width-right:l)-6);
       });
     }
     for(let i=0;i<=xticks;i++) {
@@ -2913,7 +3001,7 @@ const plot = (() => {
       let last=-100;
       for(const m of marks) {
         const row=s.rows[m.i];
-        if(row.i<r.series || row.t<start || row.t>stop) continue;
+        if(row.i<geometry.first || row.i>r.i || row.t<start || row.t>stop) continue;
         const xx=x(row.t);
         if(!m.note && Math.abs(xx-last)<6) continue;
         last=xx;
@@ -2922,7 +3010,7 @@ const plot = (() => {
         else dot(xx,top+2,gold,3);
       }
     }
-    if(!axes[0].s.n && !axes[1]?.s.n) {
+    if(!axes[0].total && !axes[1]?.total) {
       ctx.font='14px "Segoe UI",sans-serif';
       text(tr('No new samples in this interval'),(l+right)/2,(top+bottom)/2,'#c9b9de','center',right-l-14);
     }
@@ -2932,7 +3020,7 @@ const plot = (() => {
     }
     opts.cursors.forEach((i,j)=>{
       const row=s.rows[i];
-      if(!row || row.t<start || row.t>stop) return;
+      if(!row || row.i>r.i || row.t<start || row.t>stop) return;
       const xx=x(row.t);
       line(xx,top,xx,bottom,gold,1);
       ctx.fillStyle=gold;ctx.fillRect(xx-9,top-11,18,18);text(j?'B':'A',xx,top-2,'#171821');
@@ -2941,6 +3029,7 @@ const plot = (() => {
     const row=nearest(time(hover.x)), xx=x(row.t);
     line(xx,top,xx,bottom,'#c7cbd4',1,[4,4]);
     const html=['<div>'+clock(row.t,3)+'</div>'];
+    if(geometry.mixed)html.push('<div>'+esc(profileLabel(row))+'</div>');
     axes.forEach((axis,i)=>{
       const v=valueOf(row,axis.ch.key);
       if(!finite(v)) return;
@@ -2958,6 +3047,7 @@ const plot = (() => {
     const {axes,s}=geometry, [a,b]=opts.cursors.map(i=>s.rows[i]);
     if(!a||!b) return [];
     const out=['A '+clock(a.t,3),'B '+clock(b.t,3),'Δt '+number((b.t-a.t)/1000,7)+tr(' s')];
+    if(a.profile!==b.profile)return [...out,tr('Different settings')];
     for(const {ch} of axes) {
       const u=valueOf(a,ch.key),v=valueOf(b,ch.key);
       if(finite(u)&&finite(v)) out.push('Δ'+ch.name+' '+quantity(v-u,ch.unit,5));
@@ -3116,7 +3206,16 @@ function sprite(r) {
     ctx.fillRect(diode?7+(r.tips_right?w-1-x:x):x,y,1,1);
   }
 }
-function drawMeter(r) {
+function profileLabel(r,compact=false) {
+  const algorithm=has(r,'VL_ACTIVE')?'VL'+(!compact && r.algorithm?' '+r.algorithm:''):
+    currentMode(r)==='R' && has(r,'EST')?'H1':r.algorithm;
+  const labels=[algorithm,finite(r.frequency_Hz)?quantity(r.frequency_Hz,'Hz'):'',
+    finite(r.level_V)?quantity(r.level_V,'V'):'',has(r,'CONT')?'CONT':'',
+    has(r,'PARALLEL')?'PAR':'',r.zero?'ZERO':''];
+  if(!compact)labels.push(r.mode,r.method,tr(r.speed),tr(calLabel[r.calibration])||r.calibration);
+  return labels.filter(Boolean).join(' · ');
+}
+function drawMeter(r,sample) {
   const missing=state.type==='shared' && state.focus===null && state.stale;
   const mode=currentMode(r),valid=!missing && finite(r.value) && measuredPages.includes(r.page) && !r.sleep;
   txt('metric',measuredPages.includes(r.page)?labelOf(r):tr('Screen ')+r.page);
@@ -3164,7 +3263,7 @@ function drawMeter(r) {
     const ch=channel(k,r);
     return [ch.name,valid?shortNum(valueOf(r,k),ch.unit):'—',k];
   });
-  const selected=plot.choose(r);
+  const selected=plot.choose(sample);
   html('aux',aux.map(([key,val,id])=>'<div class="'+(id&&id===selected[1]?.key?'secondary':id===selected[0]?.key?'first':'')+'">'+
     esc(key)+(id?'<small title="'+esc(tr(chNames[id][2]))+'">'+esc(tr(chNames[id][2]))+'</small>':'')+'<b>'+esc(safeText(val))+'</b></div>').join(''));
   txt('pageCode',r.page===r.mode?r.page:r.page+' · '+r.mode);
@@ -3194,7 +3293,7 @@ function drawPlot(s,r) {
   show('referenceRead',!!ref);
   if(ref) {
     const last=r.page==='SWEEP'?sweepAt(s,r).find(x=>x.frequency_Hz===o.sweepHz):r;
-    const val=last && finite(last.value)?valueOf(last,a.ch.key):null;
+    const val=last && finite(last.value) && (sample===r || sample.profile===last.profile)?valueOf(last,a.ch.key):null;
     const delta=finite(val)?val-ref.base:null;
     const pct=ref.base!==0 && finite(delta)?delta/Math.abs(ref.base)*100:null;
     const bound=ref.tolerance;
@@ -3220,15 +3319,17 @@ function drawPlot(s,r) {
   }
   // Several ST2B packets may repeat a good reading between measurements.
   // Keep the Live label steady until the meter reports an actual interruption.
-  const retained=sample!==r && (r.status!=='OK' || r.hold || r.sleep || has(r,'STALE'));
+  const retained=sample!==r && r.profile==null;
   const live=!retained && state.focus==null && !state.stale && !state.inCal;
   $('plotState').className=live?'live':'';
-  const count='<span class="amount" title="'+tr('New samples on the first channel')+'">N = '+a.s.n+'</span>';
+  const scope=g.mixed?tr('Statistics for bright segments only')+' · '+profileLabel(sample):'';
+  const count='<span class="amount" title="'+esc(scope||tr('New samples on the first channel'))+'">N = '+a.s.n+'</span>';
+  const badge=g.mixed?'<span class="profileCount" title="'+esc(scope)+'">'+count+'/'+a.total+' · '+esc(profileLabel(sample,true))+'</span>':'';
   const status=live?dot+'<span class="liveText">'+tr('Live')+'</span>':retained?tr('Last sample'):
     state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal');
-  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+status);
+  html('plotState',badge+(o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':(g.mixed?'':count)+status));
   const items=[['min',tr('Minimum')],['max',tr('Maximum')],['mean',tr('Mean')],['span',tr('Span')],['sigma',tr('Sigma')]];
-  $('summary').title=tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
+  $('summary').title=(scope?scope+'\n':'')+tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
   html('summary',items.map(([k,label])=>{
     const val=a.s[k],v=finite(val)?number(val/a.scale,5):'—';
     return '<div><span>'+icon(k)+label+'</span><b>'+esc(v)+'</b> <small>'+esc(finite(val)?a.unit:'')+'</small></div>';
@@ -4856,9 +4957,12 @@ const guide=(()=>{
       ['Small inductors and SWEEP','Малые индуктивности и SWEEP',
         'On supported firmware the VlasovLab method in manual L can switch to 100 kHz and 0.6 V for small inductors. Check the actual test conditions beside the reading. In SWEEP, choose a frequency above the graph to follow one row over time.',
         'В поддерживаемых прошивках метод VlasovLab в ручном режиме L может включать 100 кГц и 0,6 В для малых индуктивностей. Фактические условия видны рядом с показанием. В SWEEP выберите частоту над графиком, чтобы проследить одну строку во времени.'],
+      ['Contacts and VL','Касания и VL',
+        'All shows earlier contacts for the same quantity and unit in this session. The graph keeps both FN and VL when the meter switches to 100 kHz and 0.6 V or back. Bright segments match the last sample’s settings. N = 3/7 means three of the seven visible readings enter the statistics. Hover over a point to check its settings. Across different settings the cursors compare time only.',
+        '«Всё» показывает накопленные за сеанс измерения одной величины в одних единицах. При переходе на 100 кГц и 0,6 В и обратно сохраняются участки FN и VL. Ярко показаны участки с настройками последнего отсчёта. При N = 3/7 в статистику входят три из семи видимых точек. Наведите мышь на точку, чтобы узнать настройки. При разных настройках курсоры сравнивают только время.'],
       ['Gaps and HOLD','Разрывы и HOLD',
-        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Select All to see earlier contacts under the same settings. Gaps are left blank. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
-        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Выберите «Всё», чтобы увидеть предыдущие касания при тех же настройках. Пропуски остаются разрывами. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
+        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Missing reports and USB reconnection leave breaks in the trace. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
+        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Пропуски и переподключение USB оставляют разрывы на графике. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
     ]],
     ['scope','scope','Scope and DC','Осциллограф и DC',[
       ['Capture J1','Захват J1',
@@ -4888,7 +4992,7 @@ const guide=(()=>{
       ['Read the traces','Чтение осциллограмм',
         "U shows voltage, I shows current and J1 shows the input signal when available. Overlay aligns the traces at their start. Acquisition order shows the delay between them. The meter samples the channels in sequence.",
         "U показывает напряжение, I — ток, J1 — входной сигнал, если он есть в записи. «Наложение» совмещает начало кривых. «Порядок захвата» показывает задержку между ними. Прибор опрашивает каналы последовательно."],
-      ['EXT VOLT GUARD · 2.1.2','EXT VOLT GUARD · 2.1.2',
+      ['EXT VOLT GUARD · 2.1.3','EXT VOLT GUARD · 2.1.3',
         "When connected to a PC via USB, readings may be distorted and the external voltage warning may fail to appear. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components. SETTINGS → EXT VOLT GUARD → OFF disables all checks, including the 2.5 V cutoff.",
         "При подключении к ПК по USB показания могут искажаться, а предупреждение о внешнем напряжении может не появиться. Не полагайтесь на автоматическую отсечку. Перед проверкой компонентов обесточьте цепь и полностью разрядите конденсаторы. Пункт SETTINGS → EXT VOLT GUARD → OFF отключает все проверки, включая предел 2,5 В."],
       ['Read the J1 card','Показания J1',
@@ -5149,7 +5253,7 @@ function refresh() {
   if(state.tab==='monitor') {
     if(r) {
       const selected=r.page==='SWEEP'?sweepAt(s,r).find(x=>x.frequency_Hz===plot.opts.sweepHz):null;
-      drawMeter(selected||r);drawPlot(s,r);
+      drawMeter(selected||r,s.rows[r.plotAt]||r);drawPlot(s,r);
       if(state.prevPage!=='SWEEP' && r.page==='SWEEP') resetTable('sweep');
       state.prevPage=r.page;
       if(state.table==='sweep' && r.page!=='SWEEP') resetTable();
@@ -5676,6 +5780,7 @@ function onReport(event) {
     if(state.diag?.diag_ms!=null && Date.now()-state.lastFeature<2400) Object.assign(row,state.diag);
     append(row);
   } catch(e) {
+    state.breakNext=true;
     state.errors++;
     if(state.errors===1) warn(tr('Corrupt or incompatible packet. ')+e.message);
   }

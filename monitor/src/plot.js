@@ -12,20 +12,21 @@ const plot = (() => {
     hover=drag=anchor=null;
     tip.hidden=true;
   }
+  let regularWindow=opts.seconds;
   function choose(r) {
     const choices=channels(r);
     const key=[r.page,currentMode(r),modeUnit(r),r.v_filter_off,r.trend_s].join('/');
     if(opts.configKey!==key) {
+      if(opts.seconds!==2)regularWindow=opts.seconds;
       reset();opts.configKey=key;
-      if(r.v_filter_off || r.trend_s===2)opts.seconds=2;
-      else if(opts.seconds===2)opts.seconds=60;
+      opts.seconds=r.v_filter_off || r.trend_s===2?2:regularWindow;
     }
     const a=choices.find(x=>x.key===opts.a) || choices[0];
     const secondary=currentMode(r)==='R'?'X_ohm':choices[1]?.key==='battery_mV'?null:choices[1]?.key;
     const b=choices.find(x=>x.key===(opts.b==='auto'?secondary:opts.b) && x.key!==a.key);
     return [a,b].filter(Boolean);
   }
-  function makeAxis(ch,vs,id,dual) {
+  function makeAxis(ch,vs,id,dual,active=null) {
     const s=stats(vs);
     const unit=scaleFor(s.n?Math.max(Math.abs(s.max),Math.abs(s.min)):0,ch.unit);
     const span=(s.span || Math.abs(s.mean||0)*0.004 || 1)* (dual?2.16:1.35);
@@ -33,7 +34,9 @@ const plot = (() => {
     let high=(s.mean||0)+span*pos,low=high-span;
     if(s.n) {high=Math.max(high,s.max+span*0.055);low=Math.min(low,s.min-span*0.055);}
     if (id===0 && opts.fixed) [low,high]=opts.fixed;
-    return {ch,low,high,...unit,s,vs,color:colors[id]};
+    // Scale all visible strokes together, count only comparable readings.
+    const summary=active?stats(vs.filter((_,i)=>active[i])):s;
+    return {ch,low,high,...unit,s:summary,total:s.n,vs,color:colors[id]};
   }
   function tickText(v,diff) {
     const p=bounds(1-Math.floor(Math.log10(Math.abs(diff)||1)),0,7);
@@ -50,10 +53,11 @@ const plot = (() => {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const chosen=choose(r);
     const end=opts.zoom?.[1]??r.t;
-    const start=opts.zoom?.[0]??Math.max(0,Math.min(end-1000,s.rows[r.series].t),opts.seconds?end-opts.seconds*1000:0);
+    const first=r.track??r.series;
+    const start=opts.zoom?.[0]??Math.max(0,Math.min(end-1000,s.rows[first].t),opts.seconds?end-opts.seconds*1000:0);
     const stop=Math.max(end,start+1);
-    let from=Math.max(r.series,s.atTime(start));
-    const until=Math.min(r.i,s.atTime(end)),sweep=r.page==='SWEEP';
+    let from=Math.max(first,s.atTime(start));
+    const until=s.throughTime(end,r.i),sweep=r.page==='SWEEP';
     if(sweep) {
       let key=null;
       for(let i=until;i>=from;i--) {
@@ -64,19 +68,21 @@ const plot = (() => {
       }
     }
     const data=[];
-    let gap=true;
+    let gap=true,mixed=false;
     for(let i=from;i<=until;i++) {
       const row=s.rows[i];
       if(row.t>stop) break;
+      if(r.track!=null && row.track!==r.track)continue;
       if(row.gap) gap=true;
       if(sweep && row.frequency_Hz!==opts.sweepHz) continue;
       if(row.status!=='OK' || row.hold || row.sleep) gap=true;
       if(!dataOnly(row)) continue;
-      if(contactPlot(row) && (has(row,'NEW') ||
-        (row.detected==='D' && row.reverse!==data.at(-1)?.row.reverse))) gap=true;
-      data.push({row,breakBefore:gap});gap=false;
+      const active=r.track==null || row.profile===r.profile;
+      if(!active)mixed=true;
+      data.push({row,active,breakBefore:gap || row.stroke});gap=false;
     }
-    const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1));
+    const active=mixed?data.map(p=>p.active):null;
+    const axes=chosen.map((ch,id)=>makeAxis(ch,data.map(p=>valueOf(p.row,ch.key)),id,chosen.length>1,active));
     if(!opts.fixed && axes.length===2 && chosen.some(c=>c.key==='raw_V') && chosen.some(c=>c.key==='value')) {
       const {low,high}=makeAxis(chosen[0],axes[0].vs.concat(axes[1].vs),0,false);
       axes.forEach(a=>Object.assign(a,{low,high}));
@@ -96,7 +102,7 @@ const plot = (() => {
     const y=(axis,v)=>bottom-(v-axis.low)/(axis.high-axis.low)*(bottom-top);
     const slots=Math.max(2,Math.floor((right-l)/(small?77:92)));
     const xticks=[12,10,6,5,4,3,2].find(i=>i<=slots);
-    geometry={s,r,paused,axes,data,top,bottom,l,right,width,height,x,y,time,start,stop,font,xticks,yTicks};
+    geometry={s,r,paused,axes,data,first,mixed,top,bottom,l,right,width,height,x,y,time,start,stop,font,xticks,yTicks};
     paint();
     return geometry;
   }
@@ -162,18 +168,31 @@ const plot = (() => {
       const p=data[i], v=axis.vs[i];
       if(p.breakBefore || !finite(v)) {flush();finish();}
       if(!finite(v)) continue;
+      if(!count && !bucket.length)ctx.globalAlpha=p.active?1:.55;
       const xx=x(p.row.t),bin=Math.floor(xx);
       if(bin!==px) flush();
       px=bin; bucket.push({x:xx,y:y(axis,v)});
     }
     flush();finish();
+    ctx.globalAlpha=1;
     // Only stamp received samples. A missing raw-V publication breaks the path.
     if(geometry.r.v_filter_off && data.length*3<right-l){
       data.forEach((p,i)=>{if(finite(axis.vs[i]))dot(x(p.row.t),y(axis,axis.vs[i]),c,1.9);});
     }
     if (opts.mean && axis.s.n) {
       const pos=y(axis,axis.s.mean);
-      line(l,pos,right,pos,c+'af',1,[6,6]);
+      if(!geometry.mixed)line(l,pos,right,pos,c+'af',1,[6,6]);
+      else {
+        let start=null;
+        for(let i=0;i<data.length;i++){
+          if(!data[i].active || !finite(axis.vs[i]))continue;
+          const here=x(data[i].row.t);
+          start??=here;
+          if(!data[i+1] || data[i+1].breakBefore || !finite(axis.vs[i+1])){
+            line(start,pos,Math.max(here,start+2),pos,c+'af',1,[6,6]);start=null;
+          }
+        }
+      }
     }
     ctx.restore();
     if(end && end.y>=top && end.y<=bottom) {
@@ -190,7 +209,7 @@ const plot = (() => {
       const yy=Math.round(top+(bottom-top)*i/yTicks-0.5)+0.5;
       if(opts.grid || i===0 || i===yTicks) line(l,yy,right,yy,'#38285a');
       axes.forEach((axis,j)=>{
-        if(axis.s.n) text(axis.labels[i],j?width-1:0,yy,axis.color,j?'right':'left',(j?width-right:l)-6);
+        if(axis.total) text(axis.labels[i],j?width-1:0,yy,axis.color,j?'right':'left',(j?width-right:l)-6);
       });
     }
     for(let i=0;i<=xticks;i++) {
@@ -217,7 +236,7 @@ const plot = (() => {
       let last=-100;
       for(const m of marks) {
         const row=s.rows[m.i];
-        if(row.i<r.series || row.t<start || row.t>stop) continue;
+        if(row.i<geometry.first || row.i>r.i || row.t<start || row.t>stop) continue;
         const xx=x(row.t);
         if(!m.note && Math.abs(xx-last)<6) continue;
         last=xx;
@@ -226,7 +245,7 @@ const plot = (() => {
         else dot(xx,top+2,gold,3);
       }
     }
-    if(!axes[0].s.n && !axes[1]?.s.n) {
+    if(!axes[0].total && !axes[1]?.total) {
       ctx.font='14px "Segoe UI",sans-serif';
       text(tr('No new samples in this interval'),(l+right)/2,(top+bottom)/2,'#c9b9de','center',right-l-14);
     }
@@ -236,7 +255,7 @@ const plot = (() => {
     }
     opts.cursors.forEach((i,j)=>{
       const row=s.rows[i];
-      if(!row || row.t<start || row.t>stop) return;
+      if(!row || row.i>r.i || row.t<start || row.t>stop) return;
       const xx=x(row.t);
       line(xx,top,xx,bottom,gold,1);
       ctx.fillStyle=gold;ctx.fillRect(xx-9,top-11,18,18);text(j?'B':'A',xx,top-2,'#171821');
@@ -245,6 +264,7 @@ const plot = (() => {
     const row=nearest(time(hover.x)), xx=x(row.t);
     line(xx,top,xx,bottom,'#c7cbd4',1,[4,4]);
     const html=['<div>'+clock(row.t,3)+'</div>'];
+    if(geometry.mixed)html.push('<div>'+esc(profileLabel(row))+'</div>');
     axes.forEach((axis,i)=>{
       const v=valueOf(row,axis.ch.key);
       if(!finite(v)) return;
@@ -262,6 +282,7 @@ const plot = (() => {
     const {axes,s}=geometry, [a,b]=opts.cursors.map(i=>s.rows[i]);
     if(!a||!b) return [];
     const out=['A '+clock(a.t,3),'B '+clock(b.t,3),'Δt '+number((b.t-a.t)/1000,7)+tr(' s')];
+    if(a.profile!==b.profile)return [...out,tr('Different settings')];
     for(const {ch} of axes) {
       const u=valueOf(a,ch.key),v=valueOf(b,ch.key);
       if(finite(u)&&finite(v)) out.push('Δ'+ch.name+' '+quantity(v-u,ch.unit,5));

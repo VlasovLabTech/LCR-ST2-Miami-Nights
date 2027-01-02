@@ -73,7 +73,16 @@ function sprite(r) {
     ctx.fillRect(diode?7+(r.tips_right?w-1-x:x):x,y,1,1);
   }
 }
-function drawMeter(r) {
+function profileLabel(r,compact=false) {
+  const algorithm=has(r,'VL_ACTIVE')?'VL'+(!compact && r.algorithm?' '+r.algorithm:''):
+    currentMode(r)==='R' && has(r,'EST')?'H1':r.algorithm;
+  const labels=[algorithm,finite(r.frequency_Hz)?quantity(r.frequency_Hz,'Hz'):'',
+    finite(r.level_V)?quantity(r.level_V,'V'):'',has(r,'CONT')?'CONT':'',
+    has(r,'PARALLEL')?'PAR':'',r.zero?'ZERO':''];
+  if(!compact)labels.push(r.mode,r.method,tr(r.speed),tr(calLabel[r.calibration])||r.calibration);
+  return labels.filter(Boolean).join(' · ');
+}
+function drawMeter(r,sample) {
   const missing=state.type==='shared' && state.focus===null && state.stale;
   const mode=currentMode(r),valid=!missing && finite(r.value) && measuredPages.includes(r.page) && !r.sleep;
   txt('metric',measuredPages.includes(r.page)?labelOf(r):tr('Screen ')+r.page);
@@ -121,7 +130,7 @@ function drawMeter(r) {
     const ch=channel(k,r);
     return [ch.name,valid?shortNum(valueOf(r,k),ch.unit):'—',k];
   });
-  const selected=plot.choose(r);
+  const selected=plot.choose(sample);
   html('aux',aux.map(([key,val,id])=>'<div class="'+(id&&id===selected[1]?.key?'secondary':id===selected[0]?.key?'first':'')+'">'+
     esc(key)+(id?'<small title="'+esc(tr(chNames[id][2]))+'">'+esc(tr(chNames[id][2]))+'</small>':'')+'<b>'+esc(safeText(val))+'</b></div>').join(''));
   txt('pageCode',r.page===r.mode?r.page:r.page+' · '+r.mode);
@@ -151,7 +160,7 @@ function drawPlot(s,r) {
   show('referenceRead',!!ref);
   if(ref) {
     const last=r.page==='SWEEP'?sweepAt(s,r).find(x=>x.frequency_Hz===o.sweepHz):r;
-    const val=last && finite(last.value)?valueOf(last,a.ch.key):null;
+    const val=last && finite(last.value) && (sample===r || sample.profile===last.profile)?valueOf(last,a.ch.key):null;
     const delta=finite(val)?val-ref.base:null;
     const pct=ref.base!==0 && finite(delta)?delta/Math.abs(ref.base)*100:null;
     const bound=ref.tolerance;
@@ -177,15 +186,17 @@ function drawPlot(s,r) {
   }
   // Several ST2B packets may repeat a good reading between measurements.
   // Keep the Live label steady until the meter reports an actual interruption.
-  const retained=sample!==r && (r.status!=='OK' || r.hold || r.sleep || has(r,'STALE'));
+  const retained=sample!==r && r.profile==null;
   const live=!retained && state.focus==null && !state.stale && !state.inCal;
   $('plotState').className=live?'live':'';
-  const count='<span class="amount" title="'+tr('New samples on the first channel')+'">N = '+a.s.n+'</span>';
+  const scope=g.mixed?tr('Statistics for bright segments only')+' · '+profileLabel(sample):'';
+  const count='<span class="amount" title="'+esc(scope||tr('New samples on the first channel'))+'">N = '+a.s.n+'</span>';
+  const badge=g.mixed?'<span class="profileCount" title="'+esc(scope)+'">'+count+'/'+a.total+' · '+esc(profileLabel(sample,true))+'</span>':'';
   const status=live?dot+'<span class="liveText">'+tr('Live')+'</span>':retained?tr('Last sample'):
     state.play?tr('Playback'):state.focus!=null?tr('Pause'):tr('No signal');
-  html('plotState',o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':count+status);
+  html('plotState',badge+(o.zoom?'<button id="unzoom">'+tr('Reset zoom')+'</button>':(g.mixed?'':count)+status));
   const items=[['min',tr('Minimum')],['max',tr('Maximum')],['mean',tr('Mean')],['span',tr('Span')],['sigma',tr('Sigma')]];
-  $('summary').title=tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
+  $('summary').title=(scope?scope+'\n':'')+tr('Channel ')+a.ch.name+' · '+a.s.n+tr(' new samples in the visible series. Sigma is the population standard deviation.');
   html('summary',items.map(([k,label])=>{
     const val=a.s[k],v=finite(val)?number(val/a.scale,5):'—';
     return '<div><span>'+icon(k)+label+'</span><b>'+esc(v)+'</b> <small>'+esc(finite(val)?a.unit:'')+'</small></div>';

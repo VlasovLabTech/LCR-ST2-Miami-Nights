@@ -66,6 +66,11 @@ function seriesKey(r) {
   return [r.page,r.mode,currentMode(r),modeUnit(r),r.frequency_Hz,r.level_V,r.speed,r.method,r.calibration,
     r.trend_s,r.v_filter_off,r.scope_div,r.scope_gain,r.scope_trigger,r.algorithm,r.zero,r.nominal,r.tolerance_pct,+has(r,'PARALLEL')].join('|');
 }
+// A track spans this physical quantity for the whole session. Profiles
+// within it share a scale but have independent statistics.
+const trackKey = r=>currentMode(r)+'|'+modeUnit(r);
+const profileKey = r=>[seriesKey(r),+has(r,'VL_ACTIVE'),+has(r,'CONT'),
+  +(currentMode(r)==='R' && has(r,'EST'))].join('|');
 const measuredPages=['LCR','D','VOLTAGE','SWEEP','SORTING','WATCH','TIMER','CONTACT','TREND','SCOPE'];
 const dataOnly = r=>r.fresh && finite(r.value) && measuredPages.includes(r.page) && r.detected!=='AUTO' && !r.sleep;
 class Session {
@@ -73,6 +78,9 @@ class Session {
     this.title=title; this.origin=origin; this.rows=[]; this.events=[]; this.notes=[]; this.fresh=[];
     this.start=new Date().toISOString();
     this.lastKey=''; this.series=0;
+    this.tracks=new Map(); this.profiles=new Map();
+    this.lastContact=new Map();
+    this.strokeBreak=true;
   }
   get last() {return this.rows.at(-1);}
   add(r,breakBefore=false) {
@@ -80,12 +88,23 @@ class Session {
     const prev=this.last;
     let delta=prev?(r.ms-prev.ms)>>>0:0;
     const restart=!!prev && r.ms<prev.ms && delta>0x7fffffff;
-    if (restart) delta=100;
+    // Bridge a reboot with the actual arrival times if available. A raw
+    // HID file may not have them. Keep both endpoints and leave a path break.
+    if (restart) {
+      const elapsed=Date.parse(r.time_local)-Date.parse(prev.time_local);
+      delta=finite(elapsed) && elapsed>0 ? elapsed : 0;
+    }
     r.t=prev?prev.t+delta:0;
     r.i=this.rows.length;
     r.cut=+(breakBefore || restart || !!r.cut);
     r.gap=r.cut || delta>1500 || (r.v_filter_off===1 && delta>35);
-    r.fresh=ST2.isFresh(r,restart?null:prev) && r.fresh!==0?1:0;
+    const contact=contactPlot(r);
+    r.fresh=ST2.isFresh(r,restart?null:prev) && r.fresh!==0 && !has(r,'STALE')?1:0;
+    // The device publishes LCR snapshots every 100 ms. Its measurement
+    // sequence can advance several times per publication, even without loss.
+    const missing=r.cut || (r.strokeBefore??(delta>175));
+    if(!contact || missing || r.status!=='OK' || r.sleep || r.hold ||
+       has(r,'STALE') || !finite(r.value) || r.detected==='AUTO')this.strokeBreak=true;
     const event=(label,trigger=false)=>this.events.push({i:r.i,label,trigger});
     if (r.cut) event(()=>restart?tr('Timer reset'):tr('Stream gap'));
     else if(r.gap) event(()=>tr('Pause ') + clock(delta,1));
@@ -99,7 +118,6 @@ class Session {
     if (r.guard_mV && !prev?.guard_mV) event(()=>tr('External voltage')+' · '+number(r.guard_c,5)+' '+tr('mV'),true);
     else if (!r.guard_mV && r.status!==prev?.status && ['OPEN','LIMIT'].includes(r.status)) event(r.status);
     if (r.note) this.notes.push(r.i);
-    const contact=contactPlot(r);
     if (restart || (r.cut && !contact) || (prev && ['page','mode','zero','speed','method','calibration','level_V','nominal','tolerance_pct']
       .some(k=>prev[k]!==r[k])) ||
       (r.page!=='SWEEP' && ((prev && prev.frequency_Hz!==r.frequency_Hz) ||
@@ -114,7 +132,33 @@ class Session {
     r.series=this.series;
     // Keep an index, not a copy of the old value. The meter, log and CSV
     // still show OPEN/BUSY, even when browsing an older part of a recording.
-    r.plotAt=contact && this.lastKey && !dataOnly(r) ? this.fresh.at(-1) : r.i;
+    r.plotAt=r.i;
+    r.track=r.profile=null;
+    r.stroke=false;
+    if(contact && dataOnly(r)){
+      const key=trackKey(r),settings=profileKey(r);
+      if(!this.tracks.has(key))this.tracks.set(key,r.i);
+      if(!this.profiles.has(settings))this.profiles.set(settings,r.i);
+      r.track=this.tracks.get(key);
+      r.profile=this.profiles.get(settings);
+      r.stroke=this.strokeBreak || prev?.profile!==r.profile || has(r,'NEW') ||
+        (currentMode(r)==='D' && prev?.reverse!==r.reverse);
+      this.strokeBreak=false;
+      this.lastContact.set(r.mode,r.i);
+    }else if(contact){
+      // A BUSY/OPEN snapshot can already carry the *next* VL tune and
+      // lack a detected mode or unit. Keep the last actual reading.
+      r.plotAt=this.lastContact.get(r.mode)??r.i;
+      const sample=this.rows[r.plotAt];
+      if(sample && !this.strokeBreak){
+        if(r.seq!==sample.seq || trackKey(r)!==trackKey(sample) || profileKey(r)!==profileKey(sample))
+          this.strokeBreak=true;
+        else r.profile=sample.profile; // repeated publication of the same sample
+      }
+    }else if(!measuredPages.includes(r.page)){
+      const last=this.rows[this.fresh.at(-1)];
+      if(last && contactPlot(last))r.plotAt=last.i;
+    }
     this.rows.push(r);
     return r;
   }
@@ -132,6 +176,16 @@ class Session {
     }
     if (nearest && lo && t-this.rows[lo-1].t<this.rows[lo].t-t) lo--;
     return lo;
+  }
+  // Upper bound includes every packet with this timestamp, only up to the
+  // selected row. An index from atTime() would pick the *first* equal time.
+  throughTime(t,last) {
+    let lo=0, hi=last+1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(this.rows[mid].t<=t)lo=mid+1;else hi=mid;
+    }
+    return lo-1;
   }
   static load(meta,rows) {
     const s=new Session(meta.title,meta.origin);
@@ -157,8 +211,14 @@ function quote(s) {
 }
 function csv(rows,source) {
   const columns=rows.some(row=>row.guard_mV)?[...ST2.keys,...ST2.guardFields]:ST2.keys;
-  const lines=[[...columns,'source','break_before','note'].join(';')];
-  for (const r of rows) lines.push([...columns.map(k=>quote(r[k])),quote(source),r.cut||0,quote(r.note)].join(';'));
+  // A filtered CSV omits both OPEN packets and harmless repeats. Store
+  // stroke boundaries separately from a USB interruption (break_before).
+  const sparse=rows.some((r,i)=>r.strokeBefore!=null || (i && r.track!=null && r.i!==rows[i-1].i+1));
+  const lines=[[...columns,'source','break_before',...(sparse?['stroke_before']:[]),'note'].join(';')];
+  for (const r of rows) {
+    const stroke=sparse?[r.track==null?'':+r.stroke]:[];
+    lines.push([...columns.map(k=>quote(r[k])),quote(source),r.cut||0,...stroke,quote(r.note)].join(';'));
+  }
   return '\uFEFF'+lines.join('\r\n')+'\r\n';
 }
 function* parseCSV(text) {
@@ -183,6 +243,7 @@ function readCSV(text,title) {
   ST2.valid(header && new Set(header).size===header.length && need.every(k=>header.includes(k)),tr('Select an ST2B CSV file with semicolon separators.'));
   const indexes=[...ST2.keys,...ST2.guardFields].map(k=>[k,header.indexOf(k)]).filter(x=>x[1]!==-1);
   const mark=header.indexOf('note'), gap=header.indexOf('break_before'), origin=header.indexOf('source');
+  const stroke=header.indexOf('stroke_before');
   for(const fields of reader) {
     const row={}, n=s.rows.length+2;
     const check=ok=>ST2.valid(ok,tr('Invalid data on line ')+n+'.');
@@ -200,6 +261,10 @@ function readCSV(text,title) {
       [0,1,2,3].includes(row.scope_flags) && Math.abs(row.scope_Hz-4e7/ST2.divUs[row.scope_div])<1);
     if(row.v_filter_off!=null)check(row.page==='VOLTAGE' && row.v_filter_off===1);
     if(row.guard_mV!=null)check(ST2.isGuard(row,-row.guard_mV,row.guard_ref,row.guard_a,row.guard_b,row.guard_c));
+    if(stroke>=0 && fields[stroke]!==''){
+      check(['0','1'].includes(fields[stroke]));
+      row.strokeBefore=Number(fields[stroke]);
+    }
     if(fields[origin]==='demo') s.origin='demo';
     if (mark>=0) row.note=fields[mark].replace(/^'(?=\s*[=+@-])/,'').slice(0,180);
     if (!['OK','MEM','ADJ'].includes(row.status)) row.value=null;

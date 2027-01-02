@@ -1,5 +1,7 @@
 // English source strings are the keys. Never translate user data or wire fields.
 const russian=new Map([
+  ["Statistics for bright segments only","Статистика только по ярким участкам"],
+  ["Different settings","Разные настройки"],
   ["Check the signal","Проверьте сигнал"],
   ["RESET keeps both FNIRSI tables and the built-in corrections, but clears USER calibration. CAL TX exports only FACTORY and WORKING.", "RESET сохраняет обе таблицы FNIRSI и встроенные поправки, но удаляет пользовательскую калибровку USER. Через CAL TX можно выгрузить только FACTORY и WORKING."],
   ["Waiting for CAL TX", "Ожидание CAL TX"],

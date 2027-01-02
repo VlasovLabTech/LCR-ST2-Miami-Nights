@@ -129,6 +129,8 @@ body:has(.chart.full){overflow:hidden}
 #channelB{color:var(--b)}
 #channelB.off{color:var(--mute)}
 #plotState{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+#plotState .profileCount{color:var(--warn);font:12px var(--mono);overflow-wrap:anywhere}
+#plotState .profileCount .amount{display:inline;font:inherit;margin:0}
 #plotState.live .dot{color:var(--green)}
 #plotState button{min-height:28px;font-size:13px}
 .plotBody{margin:0 14px 4px;position:relative;min-height:155px;flex:1}

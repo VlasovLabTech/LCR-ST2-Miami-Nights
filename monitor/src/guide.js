@@ -48,9 +48,12 @@ const guide=(()=>{
       ['Small inductors and SWEEP','Малые индуктивности и SWEEP',
         'On supported firmware the VlasovLab method in manual L can switch to 100 kHz and 0.6 V for small inductors. Check the actual test conditions beside the reading. In SWEEP, choose a frequency above the graph to follow one row over time.',
         'В поддерживаемых прошивках метод VlasovLab в ручном режиме L может включать 100 кГц и 0,6 В для малых индуктивностей. Фактические условия видны рядом с показанием. В SWEEP выберите частоту над графиком, чтобы проследить одну строку во времени.'],
+      ['Contacts and VL','Касания и VL',
+        'All shows earlier contacts for the same quantity and unit in this session. The graph keeps both FN and VL when the meter switches to 100 kHz and 0.6 V or back. Bright segments match the last sample’s settings. N = 3/7 means three of the seven visible readings enter the statistics. Hover over a point to check its settings. Across different settings the cursors compare time only.',
+        '«Всё» показывает накопленные за сеанс измерения одной величины в одних единицах. При переходе на 100 кГц и 0,6 В и обратно сохраняются участки FN и VL. Ярко показаны участки с настройками последнего отсчёта. При N = 3/7 в статистику входят три из семи видимых точек. Наведите мышь на точку, чтобы узнать настройки. При разных настройках курсоры сравнивают только время.'],
       ['Gaps and HOLD','Разрывы и HOLD',
-        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Select All to see earlier contacts under the same settings. Gaps are left blank. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
-        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Выберите «Всё», чтобы увидеть предыдущие касания при тех же настройках. Пропуски остаются разрывами. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
+        'In LCR and diode mode, releasing the tips keeps the graph at the last sample. The meter and log still show the current status. On contact the time window moves forward again. Missing reports and USB reconnection leave breaks in the trace. OPEN and LIMIT do not count in the statistics. HOLD freezes the meter reading. Pause freezes only the PC view.',
+        'В LCR и режиме диодов при размыкании график остаётся на последнем отсчёте. Индикатор и журнал показывают текущее состояние. При новом контакте окно времени снова движется. Пропуски и переподключение USB оставляют разрывы на графике. OPEN и LIMIT не входят в статистику. HOLD фиксирует показание на пинцете. «Пауза» останавливает только просмотр на ПК.']
     ]],
     ['scope','scope','Scope and DC','Осциллограф и DC',[
       ['Capture J1','Захват J1',
@@ -80,7 +83,7 @@ const guide=(()=>{
       ['Read the traces','Чтение осциллограмм',
         "U shows voltage, I shows current and J1 shows the input signal when available. Overlay aligns the traces at their start. Acquisition order shows the delay between them. The meter samples the channels in sequence.",
         "U показывает напряжение, I — ток, J1 — входной сигнал, если он есть в записи. «Наложение» совмещает начало кривых. «Порядок захвата» показывает задержку между ними. Прибор опрашивает каналы последовательно."],
-      ['EXT VOLT GUARD · 2.1.2','EXT VOLT GUARD · 2.1.2',
+      ['EXT VOLT GUARD · 2.1.3','EXT VOLT GUARD · 2.1.3',
         "When connected to a PC via USB, readings may be distorted and the external voltage warning may fail to appear. Do not rely on automatic cutoff. Disconnect power and fully discharge capacitors before testing components. SETTINGS → EXT VOLT GUARD → OFF disables all checks, including the 2.5 V cutoff.",
         "При подключении к ПК по USB показания могут искажаться, а предупреждение о внешнем напряжении может не появиться. Не полагайтесь на автоматическую отсечку. Перед проверкой компонентов обесточьте цепь и полностью разрядите конденсаторы. Пункт SETTINGS → EXT VOLT GUARD → OFF отключает все проверки, включая предел 2,5 В."],
       ['Read the J1 card','Показания J1',

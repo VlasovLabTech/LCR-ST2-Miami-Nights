@@ -91,7 +91,7 @@ function refresh() {
   if(state.tab==='monitor') {
     if(r) {
       const selected=r.page==='SWEEP'?sweepAt(s,r).find(x=>x.frequency_Hz===plot.opts.sweepHz):null;
-      drawMeter(selected||r);drawPlot(s,r);
+      drawMeter(selected||r,s.rows[r.plotAt]||r);drawPlot(s,r);
       if(state.prevPage!=='SWEEP' && r.page==='SWEEP') resetTable('sweep');
       state.prevPage=r.page;
       if(state.table==='sweep' && r.page!=='SWEEP') resetTable();
@@ -618,6 +618,7 @@ function onReport(event) {
     if(state.diag?.diag_ms!=null && Date.now()-state.lastFeature<2400) Object.assign(row,state.diag);
     append(row);
   } catch(e) {
+    state.breakNext=true;
     state.errors++;
     if(state.errors===1) warn(tr('Corrupt or incompatible packet. ')+e.message);
   }
